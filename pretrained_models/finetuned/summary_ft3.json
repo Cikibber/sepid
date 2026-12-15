@@ -1,0 +1,161 @@
+{
+ "n_src": 3,
+ "lr": 2e-05,
+ "crop_s": 4.0,
+ "batch_size": 2,
+ "pretrained_valid_si_snri": 4.451659412781398,
+ "pretrained_by_gender": {
+  "FFM": 4.25,
+  "FFU": 2.08,
+  "FMM": 2.99,
+  "FMU": 5.98,
+  "FUU": 5.04,
+  "MMM": 4.16,
+  "MMU": 4.43,
+  "MUU": 4.37,
+  "UUU": 3.45
+ },
+ "best_valid_si_snri": 11.186990630626678,
+ "best_epoch": 6,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": -6.454085370706953,
+   "valid_si_snri": 10.24722929875056,
+   "by_gender": {
+    "FFM": 6.93,
+    "FFU": 6.19,
+    "FMM": 8.1,
+    "FMU": 11.2,
+    "FUU": 11.49,
+    "MMM": 8.28,
+    "MMU": 9.79,
+    "MUU": 10.46,
+    "UUU": 10.15
+   },
+   "minutes": 85.1,
+   "partial_epoch": false
+  },
+  {
+   "epoch": 2,
+   "train_loss": -8.16231975436184,
+   "valid_si_snri": 10.765162541071573,
+   "by_gender": {
+    "FFM": 5.72,
+    "FFU": 7.43,
+    "FMM": 9.52,
+    "FMU": 11.47,
+    "FUU": 12.14,
+    "MMM": 8.34,
+    "MMU": 10.39,
+    "MUU": 10.8,
+    "UUU": 11.08
+   },
+   "minutes": 169.2,
+   "partial_epoch": false
+  },
+  {
+   "epoch": 3,
+   "train_loss": -8.80863866389891,
+   "valid_si_snri": 10.899293570518493,
+   "by_gender": {
+    "FFM": 4.91,
+    "FFU": 7.12,
+    "FMM": 9.79,
+    "FMU": 12.05,
+    "FUU": 12.03,
+    "MMM": 8.48,
+    "MMU": 10.76,
+    "MUU": 11.01,
+    "UUU": 10.41
+   },
+   "minutes": 253.2,
+   "partial_epoch": false
+  },
+  {
+   "epoch": 4,
+   "train_loss": -9.255271471305255,
+   "valid_si_snri": 11.019121909936269,
+   "by_gender": {
+    "FFM": 6.11,
+    "FFU": 7.85,
+    "FMM": 10.22,
+    "FMU": 11.92,
+    "FUU": 12.09,
+    "MMM": 8.56,
+    "MMU": 10.9,
+    "MUU": 11.08,
+    "UUU": 10.71
+   },
+   "minutes": 337.3,
+   "partial_epoch": false
+  },
+  {
+   "epoch": 5,
+   "train_loss": -9.59687167292217,
+   "valid_si_snri": 11.087341407934824,
+   "by_gender": {
+    "FFM": 8.56,
+    "FFU": 8.18,
+    "FMM": 10.19,
+    "FMU": 12.28,
+    "FUU": 11.81,
+    "MMM": 8.57,
+    "MMU": 10.92,
+    "MUU": 11.05,
+    "UUU": 10.96
+   },
+   "minutes": 421.3,
+   "partial_epoch": false
+  },
+  {
+   "epoch": 6,
+   "train_loss": -9.881642142902658,
+   "valid_si_snri": 11.186990630626678,
+   "by_gender": {
+    "FFM": 9.99,
+    "FFU": 8.52,
+    "FMM": 10.66,
+    "FMU": 11.97,
+    "FUU": 12.2,
+    "MMM": 8.37,
+    "MMU": 10.91,
+    "MUU": 11.15,
+    "UUU": 11.26
+   },
+   "minutes": 465.7,
+   "partial_epoch": true
+  }
+ ],
+ "init_ckpt": null,
+ "augment": false,
+ "test_si_snri": {
+  "pretrained": {
+   "all": 7.1,
+   "FFF": 11.73,
+   "FFM": 9.44,
+   "FFU": 8.93,
+   "FMM": 8.82,
+   "FMU": 8.89,
+   "FUU": 7.77,
+   "MMM": 6.49,
+   "MMU": 6.51,
+   "MUU": 6.1,
+   "UUU": 6.82
+  },
+  "ft3": {
+   "all": 12.9,
+   "FFF": 7.7,
+   "FFM": 10.95,
+   "FFU": 11.74,
+   "FMM": 15.06,
+   "FMU": 13.55,
+   "FUU": 13.0,
+   "MMM": 13.54,
+   "MMU": 13.26,
+   "MUU": 12.56,
+   "UUU": 12.24
+  }
+ },
+ "source": "Kaggle cikiber/sepid-finetune-3spk version 2 (scriptVersionId 382323596); test_si_snri copied from its log (728 mixtures)"
+}

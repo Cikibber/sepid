@@ -1,0 +1,11 @@
+{"n_src": 2, "lr": 2e-05, "crop_s": 4.0, "batch_size": 2, "init_valid_si_snri": 7.765368973414104,
+ "init_by_gender": {"FF": 6.51, "FM": 9.25, "FU": 9.33, "MM": 5.07, "MU": 6.62, "UU": 8.92},
+ "best_valid_si_snri": 9.367449941734472, "best_epoch": 4,
+ "history": [
+  {"epoch": 1, "train_loss": -9.818406949502537, "valid_si_snri": 9.119717574119568, "by_gender": {"FF": 6.6, "FM": 9.83, "FU": 10.72, "MM": 6.96, "MU": 8.2, "UU": 10.03}, "minutes": 98.6, "partial_epoch": false},
+  {"epoch": 2, "train_loss": -10.13114187788142, "valid_si_snri": 9.176221007108689, "by_gender": {"FF": 2.79, "FM": 10.08, "FU": 10.94, "MM": 6.55, "MU": 8.17, "UU": 10.27}, "minutes": 196.3, "partial_epoch": false},
+  {"epoch": 3, "train_loss": -10.346761938903631, "valid_si_snri": 9.295940765341124, "by_gender": {"FF": 3.36, "FM": 9.81, "FU": 11.09, "MM": 7.15, "MU": 8.52, "UU": 10.05}, "minutes": 294.0, "partial_epoch": false},
+  {"epoch": 4, "train_loss": -10.391634035668645, "valid_si_snri": 9.367449941734472, "by_gender": {"FF": 6.95, "FM": 9.89, "FU": 10.82, "MM": 6.99, "MU": 8.67, "UU": 10.23}, "minutes": 345.9, "partial_epoch": true}],
+ "init_ckpt": "/tmp/init_ft2b_best.ckpt", "augment": true,
+ "test_si_snri": {"augmented": {"ft2b": 8.84, "ft2aug": 10.42}, "clean": {"ft2b": 15.11, "ft2aug": 15.17}},
+ "source": "Kaggle cikiber/sepid-finetune-2spk version 5 (scriptVersionId 382115793); test_si_snri copied from its log"}
