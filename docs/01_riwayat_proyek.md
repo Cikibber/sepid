@@ -15,6 +15,7 @@ Tanggal commit bukan tanggal pengerjaan.
 | `checkpoint-3-finetune-indomix` | IndoMix, fine-tuning ft2b, ft2aug, ft3, dan hasil 2 dan 3 pembicara |
 | `checkpoint-4-aplikasi-uji` | Aplikasi Gradio dan uji rekaman asli |
 | `checkpoint-5-dokumentasi` | Dokumentasi lengkap |
+| `checkpoint-6-benchmark` | Benchmark seimbang gender, uji rekaman 8 orang, tanda "kurang yakin", dan persiapan model 4 pembicara |
 
 Melihat satu checkpoint: `git checkout checkpoint-1-dsp-v1`. Kembali: `git checkout master`.
 
@@ -34,6 +35,8 @@ Melihat satu checkpoint: `git checkout checkpoint-1-dsp-v1`. Kembali: `git check
 | 13 Des | Fine-tune dengan augmentasi ruangan (ft2aug) | Tidak membantu di rekaman party; tidak dipakai |
 | 13–14 Des | Fine-tune 3 pembicara (ft3) | Uji IndoMix 7,10 → 12,90 dB; party 3 orang +0,90 dB |
 | 14–15 Des | Aplikasi uji Gradio dan dua sesi rekaman asli | Semua label benar; dua suara perempuan yang mirip masih sulit dipisahkan |
+| 15–16 Des | Benchmark seimbang gender dan uji rekaman 8 orang | Fine-tuning membantu di semua kombinasi; 4 pembicara masih lemah (label benar 65%) |
+| 16 Des | Kode dan notebook model khusus 4 pembicara disiapkan | Belum ada hasil |
 
 ## Masalah yang ditemukan dan diperbaiki
 

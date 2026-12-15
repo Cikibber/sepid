@@ -2,6 +2,7 @@
 import json
 
 import numpy as np
+import pytest
 import soundfile as sf
 
 from sepid2 import try_real
@@ -66,3 +67,21 @@ def test_run_never_writes_clipped_streams(monkeypatch, tmp_path):
     second, _ = sf.read(tmp_path / "stream2_unknown.wav")
     assert np.abs(first).max() < 1.0 and np.corrcoef(first, loud)[0, 1] > 0.9999
     assert abs(np.abs(second).max() - 0.3) < 0.01  # already fits: level untouched
+
+
+def test_run_flags_a_label_that_fits_another_profile_as_well(monkeypatch, tmp_path):
+    """Real case: cosine 0.385 to the chosen profile and 0.387 to the other one."""
+    _fake_models(monkeypatch, [])
+    near = np.array([0.99, np.sqrt(1 - 0.99 ** 2), 0])  # almost the same voice as Budi
+    profiles = {"Budi": np.array([1.0, 0, 0]), "Cici": near, "Ana": np.array([0, 0, 1.0])}
+    report = try_real.run(np.full(SR, 0.1), n_src=3, profiles=profiles, out_dir=tmp_path)
+    first, _, third = report["streams"]
+    assert (first["label"], first["confident"]) == ("Budi", False)
+    assert first["margin"] == pytest.approx(0.01, abs=1e-3) and first["runner_up"] == "Cici"
+    assert (third["label"], third["confident"]) == ("Ana", True)
+
+
+def test_run_without_a_label_has_no_confidence(monkeypatch, tmp_path):
+    _fake_models(monkeypatch, [])
+    report = try_real.run(np.full(SR, 0.1), n_src=2, profiles={}, out_dir=tmp_path)
+    assert all(s["confident"] is None and s["margin"] is None for s in report["streams"])

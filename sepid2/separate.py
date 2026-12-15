@@ -1,7 +1,8 @@
 """Separate a 16 kHz mixture into 2-4 speakers with SepFormer (8 kHz).
 
 2 speakers -> sepformer-wsj02mix, 3 -> sepformer-wsj03mix, 4 -> recursive bisection with the
-2-speaker model (split the mix in two, then split each half again).
+2-speaker model (split the mix in two, then split each half again), or a direct 4-speaker model
+when $SEPID_FINETUNED_CKPT4 names its weights (trained with sepid2.finetune --n-src 4).
 
 finetuned=True (default) swaps in the SepFormer weights fine-tuned on IndoMix (Indonesian
 Common Voice): FINETUNED_CKPT (wsj02mix, 2 speakers and every 4-speaker bisection pass) and
@@ -28,11 +29,14 @@ FINETUNED_CKPT = MODEL_DIR / "finetuned" / "ft2b_best.ckpt"  # model.mods.state_
 FINETUNED_CKPT3 = MODEL_DIR / "finetuned" / "ft3_best.ckpt"  # same, for the 3-speaker model (wsj03mix)
 FINETUNED_CKPT_ENV = "SEPID_FINETUNED_CKPT"  # overrides FINETUNED_CKPT, e.g. to compare checkpoints in evaluations
 FINETUNED_CKPT3_ENV = "SEPID_FINETUNED_CKPT3"  # overrides FINETUNED_CKPT3
+FINETUNED_CKPT4_ENV = "SEPID_FINETUNED_CKPT4"  # unset = 4 speakers by bisection
 log = logging.getLogger(__name__)
 
 
 def finetuned_ckpt_path(n_src: int = 2) -> Path:
     """The fine-tuned checkpoint in use for n_src speakers: its env var if set, else the default (absolute)."""
+    if n_src == 4 and os.environ.get(FINETUNED_CKPT4_ENV):
+        return Path(os.environ[FINETUNED_CKPT4_ENV]).expanduser().resolve()
     if n_src not in SOURCES:
         raise ValueError(f"no fine-tuned model for n_src={n_src}, only {sorted(SOURCES)}")
     env, default = (FINETUNED_CKPT_ENV, FINETUNED_CKPT) if n_src == 2 else (FINETUNED_CKPT3_ENV, FINETUNED_CKPT3)
@@ -56,9 +60,14 @@ def _load_separator(n_src: int, ckpt: Path | None):
     if ckpt is not None and not ckpt.is_file():
         raise FileNotFoundError(f"fine-tuned checkpoint missing: {ckpt} (use finetuned=False for the "
                                 "pretrained baseline)")
-    source = SOURCES[n_src]
-    model = SepformerSeparation.from_hparams(source, savedir=str(MODEL_DIR / source.split("/")[1]),
-                                             local_strategy=LocalStrategy.COPY)
+    if n_src == 4:
+        from sepid2.finetune import load_model  # grows the 3-speaker model to 4 outputs
+
+        model = load_model(4, "cpu")
+    else:
+        source = SOURCES[n_src]
+        model = SepformerSeparation.from_hparams(source, savedir=str(MODEL_DIR / source.split("/")[1]),
+                                                 local_strategy=LocalStrategy.COPY)
     if ckpt is not None:
         model.mods.load_state_dict(torch.load(ckpt, map_location="cpu", weights_only=True))
         log.info("fine-tuned SepFormer: %s sha256=%s", ckpt, hashlib.sha256(ckpt.read_bytes()).hexdigest())
@@ -92,7 +101,7 @@ def separate(mix16: np.ndarray, n_sources: int, finetuned: bool = True) -> np.nd
     """
     if n_sources not in SUPPORTED:
         raise ValueError(f"n_sources must be one of {SUPPORTED}, got {n_sources}")
-    if n_sources == 4:
+    if n_sources == 4 and not (finetuned and os.environ.get(FINETUNED_CKPT4_ENV)):
         # ponytail: fixed 2+2 bisection; a 3+1 split or a 4-speaker model may do better on some mixes
         return np.concatenate([_run(half, 2, finetuned) for half in _run(mix16, 2, finetuned)])
     return _run(mix16, n_sources, finetuned)

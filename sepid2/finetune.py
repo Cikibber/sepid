@@ -21,7 +21,10 @@ import torch
 from speechbrain.nnet.losses import get_si_snr_with_pitwrapper
 
 SR = 8000
-SOURCES = {2: "speechbrain/sepformer-wsj02mix", 3: "speechbrain/sepformer-wsj03mix"}
+SOURCES = {2: "speechbrain/sepformer-wsj02mix", 3: "speechbrain/sepformer-wsj03mix",
+           4: "speechbrain/sepformer-wsj03mix"}  # no pretrained 4-speaker model: grow the 3-speaker one
+SPEAKER_LAYER = "masknet.conv2d"  # the only layer whose size depends on the number of speakers
+NEW_SPEAKER_NOISE = 0.5  # spread of a new output around the mean of the old ones, relative to their own spread
 MODEL_DIR = Path("pretrained_models")
 VALID_MAX_ITEMS = 300  # cap per evaluation so an epoch's validation stays a few minutes
 VALID_MAX_S = 10.0
@@ -124,13 +127,38 @@ def si_snri(est: torch.Tensor, srcs: torch.Tensor, mix: torch.Tensor) -> torch.T
     return (get_si_snr_with_pitwrapper(srcs, mix_rep) - get_si_snr_with_pitwrapper(srcs, est)).mean()
 
 
+def expand_state(state: dict, n_src: int) -> dict:
+    """State dict with n_src speaker outputs. Old outputs are kept; new ones = their mean + noise, to break the tie."""
+    weight = state[SPEAKER_LAYER + ".weight"]
+    n_old = weight.shape[0] // weight.shape[1]
+    if n_old > n_src:
+        raise ValueError(f"checkpoint has {n_old} speakers, cannot shrink it to {n_src}")
+    if n_old == n_src:
+        return state
+    gen = torch.Generator().manual_seed(0)  # same start on every run
+    out = dict(state)
+    for key in (SPEAKER_LAYER + ".weight", SPEAKER_LAYER + ".bias"):
+        old = state[key]
+        per = old.unflatten(0, (n_old, -1))
+        new = [per.mean(0) + NEW_SPEAKER_NOISE * per.std(0) * torch.randn(per.shape[1:], generator=gen).to(old)
+               for _ in range(n_src - n_old)]
+        out[key] = torch.cat([old, *new])
+    return out
+
+
 def load_model(n_src: int, device: str):
     from speechbrain.inference.separation import SepformerSeparation
     from speechbrain.utils.fetching import LocalStrategy
 
     source = SOURCES[n_src]
-    return SepformerSeparation.from_hparams(source, savedir=str(MODEL_DIR / source.split("/")[1]),
-                                            run_opts={"device": device}, local_strategy=LocalStrategy.COPY)
+    model = SepformerSeparation.from_hparams(source, savedir=str(MODEL_DIR / source.split("/")[1]),
+                                             run_opts={"device": device}, local_strategy=LocalStrategy.COPY)
+    if model.hparams.num_spks != n_src:
+        state, net = expand_state(model.mods.state_dict(), n_src), model.mods.masknet
+        net.conv2d = torch.nn.Conv2d(net.conv2d.in_channels, net.conv2d.in_channels * n_src, 1).to(device)
+        net.num_spks = model.hparams.num_spks = n_src
+        model.mods.load_state_dict(state)
+    return model
 
 
 @torch.no_grad()
@@ -204,7 +232,7 @@ def run(train_csv: Path, valid_csv: Path, out_dir: Path, n_src: int, epochs: int
         raise SystemExit(f"CSV has {train_ds.n_src}/{valid_ds.n_src} sources, model expects {n_src}")
     model = load_model(n_src, device)
     if init_ckpt:
-        model.mods.load_state_dict(torch.load(init_ckpt, map_location=device, weights_only=True))
+        model.mods.load_state_dict(expand_state(torch.load(init_ckpt, map_location=device, weights_only=True), n_src))
         log.info("weights loaded from %s", init_ckpt)
     for p in model.mods.parameters():
         p.requires_grad_(True)

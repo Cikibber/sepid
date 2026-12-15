@@ -138,5 +138,6 @@ Checkpoint `pretrained_models/finetuned/ft3_best.ckpt` (sha256 ecb756f1…219e6)
 
 ft3 − pretrained di party: SI-SNR +0.90 dB [+0.19, +1.60], SDR +0.96 dB [+0.26, +1.65] (CI optimis: rekaman dipakai ulang).
 Per pembicara SI-SNRi: Bentley 10.92→11.17, Celi 11.77→13.07, Wesley 7.57→8.06, William 9.67→11.22.
-Catatan: FFF (3 wanita) turun di IndoMix; party tidak punya kombinasi FFF.
+Catatan: FFF (3 wanita) turun di uji IndoMix ini, tetapi hanya ada 4 wanita berlabel (maks. 4 trio). Pada benchmark seimbang
+(`data/bench/test.md`, 8 wanita) FFF naik 4.90 → 10.22 dB. Party tidak punya kombinasi FFF.
 Eval: `python evaluate_party2.py --n-src 3` → `data/party/results_3spk.{csv,md}`.

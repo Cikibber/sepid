@@ -68,6 +68,7 @@ def fake_hub(monkeypatch, tmp_path):
     monkeypatch.setattr(separate_mod, "FINETUNED_CKPT", ckpt, raising=False)
     monkeypatch.delenv(separate_mod.FINETUNED_CKPT_ENV, raising=False)  # a shell override must not leak in
     monkeypatch.delenv(separate_mod.FINETUNED_CKPT3_ENV, raising=False)
+    monkeypatch.delenv(separate_mod.FINETUNED_CKPT4_ENV, raising=False)
     separate_mod._load_separator.cache_clear()
     yield ckpt
     separate_mod._load_separator.cache_clear()
@@ -265,3 +266,38 @@ def test_streams_come_back_at_their_level_in_the_mix(monkeypatch):
     assert np.abs(out[0] - a)[mid].max() < 0.01
     assert np.abs(out[1] - b)[mid].max() < 0.01
     assert np.all(out[2] == 0)
+
+
+def test_runner_up_is_the_best_other_profile_and_its_distance():
+    profiles = {"Ana": np.array([1.0, 0.0]), "Budi": np.array([0.8, 0.6]), "Cici": np.array([0.0, -1.0])}
+    assert speakers_mod.runner_up(np.array([1.0, 0.0]), profiles, "Ana") == ("Budi", pytest.approx(0.2))
+    # one-to-one assignment can force a label that another profile fits better: negative margin
+    assert speakers_mod.runner_up(np.array([1.0, 0.0]), profiles, "Budi") == ("Ana", pytest.approx(-0.2))
+
+
+def test_runner_up_needs_a_label_and_a_second_profile():
+    e = np.array([1.0, 0.0])
+    assert speakers_mod.runner_up(e, {"Ana": e}, "Ana") == (None, None)
+    assert speakers_mod.runner_up(e, {"Ana": e, "Budi": e}, None) == (None, None)
+
+
+def test_four_speakers_use_the_direct_model_only_when_its_checkpoint_is_set(monkeypatch):
+    calls = []
+    monkeypatch.setattr(separate_mod, "_run", lambda x, n, ft: calls.append((n, ft)) or np.zeros((n, len(x))))
+    monkeypatch.delenv(separate_mod.FINETUNED_CKPT4_ENV, raising=False)
+    separate(np.ones(SR), 4)
+    assert calls == [(2, True)] * 3  # bisection
+    calls.clear()
+    monkeypatch.setenv(separate_mod.FINETUNED_CKPT4_ENV, "ft4.ckpt")
+    assert separate(np.ones(SR), 4).shape == (4, SR)
+    assert calls == [(4, True)]
+    calls.clear()
+    separate(np.ones(SR), 4, finetuned=False)  # the English baseline has no 4-speaker model
+    assert calls == [(2, False)] * 3
+
+
+def test_load_separator_grows_the_three_speaker_model_for_a_four_speaker_checkpoint(fake_hub, monkeypatch, tmp_path):
+    from sepid2 import finetune
+    monkeypatch.setattr(finetune, "load_model", lambda n, device: FakeSepformer() if n == 4 else None)
+    monkeypatch.setenv(separate_mod.FINETUNED_CKPT4_ENV, str(_fake_ckpt(tmp_path / "ft4.ckpt", 4.0)))
+    assert torch.all(separate_mod.load_separator(4, True).mods.encoder.weight == 4)

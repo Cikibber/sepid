@@ -9,6 +9,7 @@ from scipy.optimize import linear_sum_assignment
 MODEL_SOURCE = "speechbrain/spkrec-ecapa-voxceleb"
 MODEL_DIR = Path("pretrained_models")
 DEFAULT_THRESHOLD = 0.3  # cosine; below this a stream counts as an unknown voice. Tune on held-out data.
+MIN_MARGIN = 0.1  # cosine lead over the best other profile; below this the label is "not sure" (checked on the valid benchmark)
 
 
 @lru_cache(maxsize=1)
@@ -45,6 +46,16 @@ def assign(stream_embeddings: np.ndarray, profiles: dict[str, np.ndarray],
         if sims[i, j] >= threshold:
             labels[i] = names[j]
     return labels
+
+
+def runner_up(embedding: np.ndarray, profiles: dict[str, np.ndarray],
+              label: str | None) -> tuple[str | None, float | None]:
+    """(best other profile, label's cosine minus that profile's). (None, None) without a label or a rival."""
+    others = {n: float(embedding @ p) for n, p in profiles.items() if n != label}
+    if label is None or not others:
+        return None, None
+    rival = max(others, key=others.get)
+    return rival, float(embedding @ profiles[label]) - others[rival]
 
 
 def label_streams(streams: np.ndarray, profiles: dict[str, np.ndarray],

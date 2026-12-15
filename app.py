@@ -109,6 +109,14 @@ def process(mix_path: str, n_src: int, finetuned: bool, names: list[str], includ
     return run(mix, int(n_src), profiles, session, finetuned=finetuned), session
 
 
+def stream_text(k: int, stream: dict) -> str:
+    """Markdown caption of stream k (1-based): label, warning when another profile fits about as well, cosines."""
+    cos = ", ".join(f"{n} {v:.2f}" for n, v in sorted(stream["cosine"].items(), key=lambda t: -t[1]))
+    warning = (f"  \n⚠️ **kurang yakin**: hampir sama mirip dengan {stream['runner_up']}, dengarkan dulu"
+               if stream.get("confident") is False else "")
+    return f"**Stream {k}: {stream['label'] or 'tidak dikenal'}**{warning}  \ncosine: {cos or '-'}"
+
+
 def save_feedback(session: Path, truth: list[str], note: str) -> Path:
     """What the listener says each stream really is, next to the session's report."""
     out = Path(session) / "feedback.json"
@@ -173,10 +181,8 @@ def build_ui():
         for k in range(MAX_STREAMS):
             if k < len(report["streams"]):
                 s = report["streams"][k]
-                cos = ", ".join(f"{n} {v:.2f}" for n, v in sorted(s["cosine"].items(), key=lambda t: -t[1]))
                 players.append(gr.update(value=str(session / s["file"]), visible=True))
-                labels.append(gr.update(value=f"**Stream {k + 1}: {s['label'] or 'tidak dikenal'}**  \n"
-                                              f"cosine: {cos or '-'}", visible=True))
+                labels.append(gr.update(value=stream_text(k + 1, s), visible=True))
                 truths.append(gr.update(choices=choices, value=s["label"] or TRUTH_EXTRA[0], visible=True))
             else:
                 players.append(gr.update(value=None, visible=False))

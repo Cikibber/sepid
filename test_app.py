@@ -160,3 +160,15 @@ def test_build_ui_installs_the_duplicate_upload_guard():
     import gradio.routes
     app.build_ui()
     assert gradio.routes.move_uploaded_files_to_cache is app.move_new_uploads
+
+
+def test_stream_text_warns_when_the_label_is_uncertain():
+    stream = {"label": "Ana", "cosine": {"Ana": 0.385, "Cici": 0.387}, "confident": False, "runner_up": "Cici"}
+    text = app.stream_text(2, stream)
+    assert "Stream 2: Ana" in text and "kurang yakin" in text and "Cici" in text
+    assert "kurang yakin" not in app.stream_text(2, {**stream, "confident": True})
+
+
+def test_stream_text_for_an_unknown_voice():
+    text = app.stream_text(1, {"label": None, "cosine": {}, "confident": None, "runner_up": None})
+    assert "tidak dikenal" in text and "kurang yakin" not in text

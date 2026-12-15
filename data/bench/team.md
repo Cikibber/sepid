@@ -1,0 +1,46 @@
+# Balanced team recordings benchmark: team
+
+SI-SNRi in dB at 8 kHz, best stream order. Labels: ECAPA against the people in the mixture plus 4 others. CI: bootstrap over groups of speakers. Speakers are reused across groups, so the CI is too narrow: read it as indicative. F/M: gender label, or pitch when the speaker has none.
+
+| n | combo | mixtures | speakers | pretrained | ft2b_ft3 | ft2b_ft3 - pretrained (95% CI) |
+|---|---|---|---|---|---|---|
+| 2 | FF | 60 | 4 | 7.50 | 9.43 | +1.94 [+0.29, +3.53] |
+| 2 | FM | 60 | 8 | 14.67 | 17.31 | +2.64 [+1.84, +3.55] |
+| 2 | MM | 60 | 4 | 12.51 | 14.79 | +2.28 [+0.96, +3.62] |
+| 3 | FFF | 50 | 4 | 4.07 | 5.86 | +1.79 [+1.55, +2.11] |
+| 3 | FFM | 50 | 8 | 9.68 | 12.16 | +2.49 [+1.81, +3.16] |
+| 3 | FMM | 50 | 8 | 12.72 | 15.10 | +2.38 [+1.72, +3.10] |
+| 3 | MMM | 50 | 4 | 9.40 | 11.55 | +2.14 [+1.08, +3.40] |
+| 4 | FFFF | 40 | 4 | 1.44 | 1.74 | +0.29 (one group, no CI) |
+| 4 | FFFM | 40 | 8 | 3.25 | 4.44 | +1.19 [+0.85, +1.58] |
+| 4 | FFMM | 40 | 8 | 3.70 | 5.32 | +1.62 [+1.21, +2.06] |
+| 4 | FMMM | 40 | 8 | 3.92 | 5.03 | +1.11 [+0.82, +1.55] |
+| 4 | MMMM | 40 | 4 | 3.39 | 4.37 | +0.98 (one group, no CI) |
+
+## Label confidence: ft2b_ft3
+
+labels: 1760, correct 79.9%
+
+| margin cut-off | flagged | wrong labels caught | correct when not flagged |
+|---|---|---|---|
+| 0.00 | 17.8% | 44.4% | 86.4% |
+| 0.05 | 34.4% | 73.2% | 91.8% |
+| 0.10 | 49.5% | 88.4% | 95.4% |
+| 0.15 | 64.3% | 94.9% | 97.1% |
+| 0.20 | 78.3% | 99.2% | 99.2% |
+| 0.25 | 89.8% | 100.0% | 100.0% |
+| 0.30 | 96.3% | 100.0% | 100.0% |
+
+## Label confidence: pretrained
+
+labels: 1760, correct 73.8%
+
+| margin cut-off | flagged | wrong labels caught | correct when not flagged |
+|---|---|---|---|
+| 0.00 | 21.5% | 47.6% | 82.5% |
+| 0.05 | 39.1% | 72.7% | 88.2% |
+| 0.10 | 54.3% | 87.9% | 93.0% |
+| 0.15 | 68.8% | 96.8% | 97.3% |
+| 0.20 | 82.0% | 98.7% | 98.1% |
+| 0.25 | 91.4% | 100.0% | 100.0% |
+| 0.30 | 96.4% | 100.0% | 100.0% |

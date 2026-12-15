@@ -17,7 +17,7 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 from sepid2.separate import SR_IN, SUPPORTED, separate
-from sepid2.speakers import DEFAULT_THRESHOLD, assign, embed
+from sepid2.speakers import DEFAULT_THRESHOLD, MIN_MARGIN, assign, embed, runner_up
 
 WAV_PEAK = 0.99  # PCM clips above 1.0
 log = logging.getLogger("sepid2.try_real")
@@ -67,14 +67,18 @@ def run(mix: np.ndarray, n_src: int, profiles: dict[str, np.ndarray], out_dir: P
         got = assign(np.stack([embs[i] for i in idx]), profiles, threshold)
         for i, lab in zip(idx, got):
             labels[i] = lab
-    report = {"n_src": n_src, "finetuned": finetuned, "threshold": threshold, "duration_s": len(mix) / SR_IN,
+    report = {"n_src": n_src, "finetuned": finetuned, "threshold": threshold,
+              "min_margin": MIN_MARGIN, "duration_s": len(mix) / SR_IN,
               "separate_s": round(sep_s, 2), "streams": []}
     for k, (x, lab, e) in enumerate(zip(streams, labels, embs), start=1):
         fname = f"stream{k}_{lab or 'unknown'}.wav"
         peak = float(np.abs(x).max())
         sf.write(out_dir / fname, (x * min(1.0, WAV_PEAK / peak) if peak else x).astype(np.float32), SR_IN)
         cos = {} if e is None else {n: round(float(e @ profiles[n]), 3) for n in names}
-        report["streams"].append({"file": fname, "label": lab, "cosine": cos})
+        rival, margin = (None, None) if e is None else runner_up(e, profiles, lab)
+        confident = None if lab is None or margin is None else bool(margin >= MIN_MARGIN)  # None = no rival to compare
+        report["streams"].append({"file": fname, "label": lab, "cosine": cos, "confident": confident,
+                                  "margin": None if margin is None else round(margin, 3), "runner_up": rival})
     (out_dir / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     return report
 
@@ -92,7 +96,8 @@ def main() -> None:
     profiles = {name: embed(load_mono16(Path(p))) for name, p in parse_enroll(a.enroll).items()}
     report = run(load_mono16(a.mix), a.n_src, profiles, a.out, finetuned=not a.pretrained, threshold=a.threshold)
     for s in report["streams"]:
-        log.info("%-24s label=%-10s cosine=%s", s["file"], s["label"], s["cosine"])
+        doubt = f"  NOT SURE, close to {s['runner_up']}" if s["confident"] is False else ""
+        log.info("%-24s label=%-10s cosine=%s%s", s["file"], s["label"], s["cosine"], doubt)
     log.info("separation %.1f s for %.1f s of audio -> %s", report["separate_s"], report["duration_s"], a.out)
 
 

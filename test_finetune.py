@@ -155,3 +155,37 @@ def test_augment_room_limits_peak_and_keeps_targets_consistent_with_the_mix(monk
 def test_synthetic_rir_realises_the_requested_drr():
     rir = finetune.synthetic_rir(np.random.default_rng(2), rt60=0.4, drr_db=6.0)
     assert 10 * np.log10(1.0 / np.sum(rir[1:] ** 2)) == pytest.approx(6.0, abs=1e-6)
+
+
+def _conv_state(n_src, n=8):
+    conv = torch.nn.Conv2d(n, n * n_src, 1)
+    return {finetune.SPEAKER_LAYER + ".weight": conv.weight.detach(), finetune.SPEAKER_LAYER + ".bias": conv.bias.detach(),
+            "encoder.x": torch.ones(2)}
+
+
+def test_expand_state_keeps_the_old_speakers_and_adds_a_distinct_one():
+    old = _conv_state(3)
+    new = finetune.expand_state(old, 4)
+    w, w0 = new[finetune.SPEAKER_LAYER + ".weight"], old[finetune.SPEAKER_LAYER + ".weight"]
+    assert w.shape == (32, 8, 1, 1) and new[finetune.SPEAKER_LAYER + ".bias"].shape == (32,)
+    assert torch.equal(w[:24], w0)
+    assert all(not torch.allclose(w[24:], w0[8 * k:8 * (k + 1)]) for k in range(3))
+    assert w0.shape == (24, 8, 1, 1)  # the input is not changed
+
+
+def test_expand_state_leaves_a_matching_checkpoint_alone():
+    old = _conv_state(4)
+    assert all(torch.equal(v, old[k]) for k, v in finetune.expand_state(old, 4).items())
+
+
+def test_expand_state_refuses_to_drop_speakers():
+    with pytest.raises(ValueError, match="4"):
+        finetune.expand_state(_conv_state(4), 3)
+
+
+@pytest.mark.skipif(not (finetune.MODEL_DIR / "sepformer-wsj03mix").exists(), reason="pretrained model not downloaded")
+def test_four_speaker_model_gives_four_streams():
+    model = finetune.load_model(4, "cpu")
+    with torch.no_grad():
+        est = model.separate_batch(0.1 * torch.randn(1, SR))
+    assert est.shape == (1, SR, 4) and torch.isfinite(est).all()

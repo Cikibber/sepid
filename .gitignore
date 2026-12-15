@@ -25,6 +25,8 @@
 !/data/party/results*.md
 !/data/cache/ceemdan/summary*.json
 !/data/external/kaggle_upload/*.ipynb
+!/data/bench/*.csv
+!/data/bench/*.md
 # real sessions and the blind listening key stay private
 /data/real/**
 /data/listening/**

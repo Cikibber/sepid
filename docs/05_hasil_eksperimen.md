@@ -16,6 +16,8 @@ Tabel lengkap dan data mentah (CSV) ada di [`data/mixtures/`](../data/mixtures/r
 | E6 | Apakah peningkatan itu pindah ke rekaman kami? | Sebagian: 3 dan 4 pembicara ya, 2 pembicara tidak |
 | E7 | Apakah augmentasi ruangan membantu? | Tidak di rekaman kami |
 | E8 | Bagaimana pada percakapan sungguhan? | Laki-laki dan perempuan terpisah baik; dua suara perempuan yang mirip masih sulit |
+| E9 | Apakah hasilnya merata untuk semua kombinasi gender? | Semua kombinasi membaik; 4 pembicara paling lemah, terutama empat perempuan |
+| E10 | Apakah fine-tuning juga membantu pada rekaman sendiri dengan 8 orang? | Ya, di semua kombinasi; untuk 4 pembicara hasilnya masih rendah |
 
 ## E1–E2. Satu target, 3 penyela (36 campuran, dibagi per sesi)
 
@@ -99,8 +101,8 @@ Uji 3 pembicara per gender:
 | Pretrained | 11,73 | 9,44 | 8,93 | 8,82 | 8,89 | 7,77 | 6,49 | 6,51 | 6,10 | 6,82 |
 | ft3 | **7,70** | 10,95 | 11,74 | 15,06 | 13,55 | 13,00 | 13,54 | 13,26 | 12,56 | 12,24 |
 
-**Tiga perempuan (FFF) adalah satu-satunya kelompok yang memburuk.** Jumlah campuran per kelompok tidak tercatat, jadi
-angka kelompok kecil bisa tidak stabil.
+Angka FFF di tabel ini **tidak bisa dijadikan kesimpulan**: data uji itu hanya punya 4 perempuan berlabel, jadi paling
+banyak 4 trio berbeda. Uji ulang yang seimbang (E9, 8 perempuan, 41 campuran) menunjukkan FFF **membaik** 5,32 dB.
 
 SI-SNRi validasi per epoch:
 
@@ -155,8 +157,70 @@ Pada tiga campuran P1 + P5 + P6 dengan ft3, P1 naik 15,1–16,9 dB, sedangkan P5
 P5–P6 adalah 0,69, sedangkan P1 dengan keduanya 0,20–0,27. Angka ini dari skrip sekali pakai dengan sangat sedikit
 campuran, jadi harus diulang sebelum masuk paper.
 
+## E9. Benchmark seimbang gender dan tanda "kurang yakin"
+Data uji IndoMix dibuat ulang dengan jumlah campuran yang hampir sama per kombinasi gender (`sepid2/benchmark.py`; 8 perempuan,
+28 laki-laki). Gender memakai label, atau nada suara jika label tidak ada. SI-SNRi pada test:
+
+| Pembicara | Kombinasi | Campuran | Pretrained | Fine-tuned | Selisih (CI 95%) |
+|---|---|---|---|---|---|
+| 2 | FF | 55 | 9,82 | 14,79 | +4,96 [+3,74; +6,36] |
+| 2 | FM | 54 | 11,72 | 17,52 | +5,80 [+4,69; +7,11] |
+| 2 | MM | 56 | 6,58 | 14,42 | +7,84 [+6,63; +8,99] |
+| 3 | FFF | 41 | 4,90 | 10,22 | +5,32 [+4,46; +6,16] |
+| 3 | FFM | 42 | 7,87 | 13,08 | +5,21 [+4,36; +6,04] |
+| 3 | FMM | 46 | 7,88 | 14,05 | +6,17 [+5,29; +7,04] |
+| 3 | MMM | 40 | 5,50 | 12,88 | +7,37 [+6,09; +8,73] |
+| 4 | FFFF | 34 | 2,78 | 3,88 | +1,09 [+0,52; +1,72] |
+| 4 | FFFM | 28 | 2,83 | 5,28 | +2,45 [+1,58; +3,30] |
+| 4 | FFMM | 32 | 3,45 | 6,51 | +3,07 [+2,19; +3,96] |
+| 4 | FMMM | 29 | 3,09 | 5,82 | +2,72 [+1,56; +3,91] |
+| 4 | MMMM | 31 | 2,96 | 5,01 | +2,04 [+1,32; +2,81] |
+
+Label diberi tanda "kurang yakin" jika selisih cosine dengan profil terbaik lain di bawah 0,1. Nilai 0,1 ditetapkan sebelum
+test dijalankan dan didukung data valid. Hasil model fine-tuned pada test:
+
+| Pembicara | Label benar | Diberi tanda | Label salah yang tertangkap | Benar jika tidak ditandai |
+|---|---|---|---|---|
+| 2 | 97,3% | 20,3% | 100% | 100% |
+| 3 | 92,5% | 32,7% | 89,5% | 98,8% |
+| 4 | 60,9% | 62,5% | 86,3% | 85,7% |
+
+Pembicara dipakai ulang di banyak kelompok, jadi CI terlalu sempit. Valid hanya punya 4 perempuan. Tabel lengkap:
+`data/bench/valid.md` dan `data/bench/test.md`.
+
+## E10. Benchmark rekaman sendiri, 8 orang
+Empat anggota tim (P1–P4) dan empat peserta tambahan (P5–P8, identitas disamarkan): 4 perempuan dan 4 laki-laki. Tiap orang
+punya 4 rekaman: satu untuk profil suara, tiga dipotong menjadi segmen 5 detik untuk campuran. Campuran dibuat secara
+digital (`sepid2/team_mix.py`) dan hanya dipakai untuk pengujian. SI-SNRi:
+
+| Pembicara | Kombinasi | Campuran | Pretrained | Fine-tuned | Selisih (CI 95%) |
+|---|---|---|---|---|---|
+| 2 | FF | 60 | 7,50 | 9,43 | +1,94 [+0,29; +3,53] |
+| 2 | FM | 60 | 14,67 | 17,31 | +2,64 [+1,84; +3,55] |
+| 2 | MM | 60 | 12,51 | 14,79 | +2,28 [+0,96; +3,62] |
+| 3 | FFF | 50 | 4,07 | 5,86 | +1,79 [+1,55; +2,11] |
+| 3 | FFM | 50 | 9,68 | 12,16 | +2,49 [+1,81; +3,16] |
+| 3 | FMM | 50 | 12,72 | 15,10 | +2,38 [+1,72; +3,10] |
+| 3 | MMM | 50 | 9,40 | 11,55 | +2,14 [+1,08; +3,40] |
+| 4 | FFFF | 40 | 1,44 | 1,74 | +0,29 (satu susunan orang, tanpa CI) |
+| 4 | FFFM | 40 | 3,25 | 4,44 | +1,19 [+0,85; +1,58] |
+| 4 | FFMM | 40 | 3,70 | 5,32 | +1,62 [+1,21; +2,06] |
+| 4 | FMMM | 40 | 3,92 | 5,03 | +1,11 [+0,82; +1,55] |
+| 4 | MMMM | 40 | 3,39 | 4,37 | +0,98 (satu susunan orang, tanpa CI) |
+
+| Pembicara | Label benar, pretrained | Label benar, fine-tuned | Diberi tanda | Salah yang tertangkap | Benar jika tidak ditandai |
+|---|---|---|---|---|---|
+| 2 | 94,7% | 95,6% | 23,3% | 100% | 100% |
+| 3 | 85,8% | 89,8% | 42,0% | 96,7% | 99,4% |
+| 4 | 55,2% | 65,4% | 66,9% | 85,9% | 85,3% |
+
+Tiga kolom terakhir untuk model fine-tuned. P5 + P6, yang suaranya paling mirip, naik dari 8,8 ke 12,4 dB (12 campuran).
+Pasangan tersulit adalah P3 + P5: 5,6 dB sebelum dan 4,8 dB sesudah fine-tuning (9 campuran). Hanya ada 8 orang dan rekaman
+dipakai ulang di banyak campuran, jadi angka ini petunjuk awal. Tabel lengkap: `data/bench/team.md`.
+
 ## Batasan yang berlaku untuk semua hasil
-- Rekaman tim hanya memuat 4 pembicara (1 perempuan). Tiap orang direkam terpisah lalu dicampur secara digital.
+- Rekaman sendiri hanya memuat 4 pembicara (1 perempuan) pada E1–E7, dan 8 pembicara pada E10. Tiap orang direkam terpisah
+  lalu dicampur secara digital.
 - Campuran memakai ulang potongan rekaman yang sama, jadi CI terlalu optimis.
 - SepFormer bekerja pada 8 kHz, sedangkan acuan rekaman tim 16 kHz: isi di atas 4 kHz dihitung sebagai kesalahan.
 - Pencocokan label pada E4 dan E6 dipaksa satu-ke-satu tanpa penolakan suara asing.

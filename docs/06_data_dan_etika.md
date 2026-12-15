@@ -15,6 +15,10 @@
 - **Campuran party:** 12 campuran 5 detik, empat suara sama keras (masing-masing sekitar −4,8 dB terhadap tiga lainnya).
 - Detail tiap rekaman: `data/clean_16k/report.json`. Posisi potongan: `data/mixtures/meta.json` dan `data/party/meta.json`.
 
+## Rekaman peserta tambahan
+16 rekaman dari 4 orang di luar tim (P5–P7 perempuan, P8 laki-laki), 42–62 detik per rekaman, 48 kHz stereo, satu orang per
+rekaman. Dipakai hanya untuk pengujian (E10), bukan pelatihan. Dua peserta adalah remaja.
+
 ## Data publik
 Common Voice 22.0 Indonesia (CC0). Saat dicek pada 12 Desember 2026, rilis per bahasa tidak ditemukan di sumber resminya,
 jadi dipakai mirror di Hugging Face. Jangan mencoba mengidentifikasi pembicaranya.
@@ -23,7 +27,7 @@ jadi dipakai mirror di Hugging Face. Jangan mencoba mengidentifikasi pembicarany
 | Data | Alasan |
 |---|---|
 | Semua rekaman dan hasil pemisahan | Suara adalah data pribadi |
-| Profil suara dan sesi percakapan asli | Sama; peserta di luar tim disamarkan sebagai P5 dan P6 |
+| Profil suara dan sesi percakapan asli | Sama; peserta di luar tim disamarkan sebagai P5–P8 |
 | Kunci uji dengar buta | Supaya penilaian tetap buta |
 | Bobot model | Terlalu besar untuk git; checksum ada di [catatan Kaggle](v2/kaggle_finetune.md) |
 
