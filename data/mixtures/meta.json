@@ -1,0 +1,509 @@
+{
+  "sr": 16000,
+  "seg_s": 5.0,
+  "split": {
+    "Bentley": {
+      "train": [
+        "aud1",
+        "solo",
+        "speaker"
+      ],
+      "test": "aud2"
+    },
+    "Celi": {
+      "train": [
+        "aud1",
+        "aud2",
+        "solo"
+      ],
+      "test": "aud3"
+    },
+    "Wesley": {
+      "train": [
+        "aud1",
+        "solo",
+        "speaker"
+      ],
+      "test": "aud3"
+    },
+    "William": {
+      "train": [
+        "aud2",
+        "solo",
+        "speaker"
+      ],
+      "test": "aud3"
+    }
+  },
+  "seed": 2026,
+  "mixtures": [
+    {
+      "id": "mix000",
+      "sir_db": -5.0,
+      "target": "Celi",
+      "target_start_s": 5.0,
+      "target_active_frac": 0.69,
+      "interferer_start_s": {
+        "Bentley": 50.873,
+        "Wesley": 8.679,
+        "William": 0.941
+      },
+      "measured_sir_db": -5.0
+    },
+    {
+      "id": "mix001",
+      "sir_db": 0.0,
+      "target": "Celi",
+      "target_start_s": 5.0,
+      "target_active_frac": 0.69,
+      "interferer_start_s": {
+        "Bentley": 50.873,
+        "Wesley": 8.679,
+        "William": 0.941
+      },
+      "measured_sir_db": 0.0
+    },
+    {
+      "id": "mix002",
+      "sir_db": 5.0,
+      "target": "Celi",
+      "target_start_s": 5.0,
+      "target_active_frac": 0.69,
+      "interferer_start_s": {
+        "Bentley": 50.873,
+        "Wesley": 8.679,
+        "William": 0.941
+      },
+      "measured_sir_db": 5.0
+    },
+    {
+      "id": "mix003",
+      "sir_db": -5.0,
+      "target": "Celi",
+      "target_start_s": 5.0,
+      "target_active_frac": 0.69,
+      "interferer_start_s": {
+        "Bentley": 38.216,
+        "Wesley": 17.727,
+        "William": 2.844
+      },
+      "measured_sir_db": -5.0
+    },
+    {
+      "id": "mix004",
+      "sir_db": 0.0,
+      "target": "Celi",
+      "target_start_s": 5.0,
+      "target_active_frac": 0.69,
+      "interferer_start_s": {
+        "Bentley": 38.216,
+        "Wesley": 17.727,
+        "William": 2.844
+      },
+      "measured_sir_db": 0.0
+    },
+    {
+      "id": "mix005",
+      "sir_db": 5.0,
+      "target": "Celi",
+      "target_start_s": 5.0,
+      "target_active_frac": 0.69,
+      "interferer_start_s": {
+        "Bentley": 38.216,
+        "Wesley": 17.727,
+        "William": 2.844
+      },
+      "measured_sir_db": 5.0
+    },
+    {
+      "id": "mix006",
+      "sir_db": -5.0,
+      "target": "Celi",
+      "target_start_s": 10.0,
+      "target_active_frac": 0.5,
+      "interferer_start_s": {
+        "Bentley": 38.427,
+        "Wesley": 17.215,
+        "William": 29.612
+      },
+      "measured_sir_db": -5.0
+    },
+    {
+      "id": "mix007",
+      "sir_db": 0.0,
+      "target": "Celi",
+      "target_start_s": 10.0,
+      "target_active_frac": 0.5,
+      "interferer_start_s": {
+        "Bentley": 38.427,
+        "Wesley": 17.215,
+        "William": 29.612
+      },
+      "measured_sir_db": 0.0
+    },
+    {
+      "id": "mix008",
+      "sir_db": 5.0,
+      "target": "Celi",
+      "target_start_s": 10.0,
+      "target_active_frac": 0.5,
+      "interferer_start_s": {
+        "Bentley": 38.427,
+        "Wesley": 17.215,
+        "William": 29.612
+      },
+      "measured_sir_db": 5.0
+    },
+    {
+      "id": "mix009",
+      "sir_db": -5.0,
+      "target": "Celi",
+      "target_start_s": 10.0,
+      "target_active_frac": 0.5,
+      "interferer_start_s": {
+        "Bentley": 51.267,
+        "Wesley": 31.663,
+        "William": 3.509
+      },
+      "measured_sir_db": -5.0
+    },
+    {
+      "id": "mix010",
+      "sir_db": 0.0,
+      "target": "Celi",
+      "target_start_s": 10.0,
+      "target_active_frac": 0.5,
+      "interferer_start_s": {
+        "Bentley": 51.267,
+        "Wesley": 31.663,
+        "William": 3.509
+      },
+      "measured_sir_db": -0.0
+    },
+    {
+      "id": "mix011",
+      "sir_db": 5.0,
+      "target": "Celi",
+      "target_start_s": 10.0,
+      "target_active_frac": 0.5,
+      "interferer_start_s": {
+        "Bentley": 51.267,
+        "Wesley": 31.663,
+        "William": 3.509
+      },
+      "measured_sir_db": 5.0
+    },
+    {
+      "id": "mix012",
+      "sir_db": -5.0,
+      "target": "Celi",
+      "target_start_s": 15.0,
+      "target_active_frac": 0.64,
+      "interferer_start_s": {
+        "Bentley": 17.815,
+        "Wesley": 8.036,
+        "William": 25.939
+      },
+      "measured_sir_db": -5.0
+    },
+    {
+      "id": "mix013",
+      "sir_db": 0.0,
+      "target": "Celi",
+      "target_start_s": 15.0,
+      "target_active_frac": 0.64,
+      "interferer_start_s": {
+        "Bentley": 17.815,
+        "Wesley": 8.036,
+        "William": 25.939
+      },
+      "measured_sir_db": 0.0
+    },
+    {
+      "id": "mix014",
+      "sir_db": 5.0,
+      "target": "Celi",
+      "target_start_s": 15.0,
+      "target_active_frac": 0.64,
+      "interferer_start_s": {
+        "Bentley": 17.815,
+        "Wesley": 8.036,
+        "William": 25.939
+      },
+      "measured_sir_db": 5.0
+    },
+    {
+      "id": "mix015",
+      "sir_db": -5.0,
+      "target": "Celi",
+      "target_start_s": 15.0,
+      "target_active_frac": 0.64,
+      "interferer_start_s": {
+        "Bentley": 37.974,
+        "Wesley": 36.511,
+        "William": 4.205
+      },
+      "measured_sir_db": -5.0
+    },
+    {
+      "id": "mix016",
+      "sir_db": 0.0,
+      "target": "Celi",
+      "target_start_s": 15.0,
+      "target_active_frac": 0.64,
+      "interferer_start_s": {
+        "Bentley": 37.974,
+        "Wesley": 36.511,
+        "William": 4.205
+      },
+      "measured_sir_db": 0.0
+    },
+    {
+      "id": "mix017",
+      "sir_db": 5.0,
+      "target": "Celi",
+      "target_start_s": 15.0,
+      "target_active_frac": 0.64,
+      "interferer_start_s": {
+        "Bentley": 37.974,
+        "Wesley": 36.511,
+        "William": 4.205
+      },
+      "measured_sir_db": 5.0
+    },
+    {
+      "id": "mix018",
+      "sir_db": -5.0,
+      "target": "Celi",
+      "target_start_s": 20.0,
+      "target_active_frac": 0.54,
+      "interferer_start_s": {
+        "Bentley": 30.765,
+        "Wesley": 31.263,
+        "William": 29.428
+      },
+      "measured_sir_db": -5.0
+    },
+    {
+      "id": "mix019",
+      "sir_db": 0.0,
+      "target": "Celi",
+      "target_start_s": 20.0,
+      "target_active_frac": 0.54,
+      "interferer_start_s": {
+        "Bentley": 30.765,
+        "Wesley": 31.263,
+        "William": 29.428
+      },
+      "measured_sir_db": 0.0
+    },
+    {
+      "id": "mix020",
+      "sir_db": 5.0,
+      "target": "Celi",
+      "target_start_s": 20.0,
+      "target_active_frac": 0.54,
+      "interferer_start_s": {
+        "Bentley": 30.765,
+        "Wesley": 31.263,
+        "William": 29.428
+      },
+      "measured_sir_db": 5.0
+    },
+    {
+      "id": "mix021",
+      "sir_db": -5.0,
+      "target": "Celi",
+      "target_start_s": 20.0,
+      "target_active_frac": 0.54,
+      "interferer_start_s": {
+        "Bentley": 26.777,
+        "Wesley": 22.318,
+        "William": 12.073
+      },
+      "measured_sir_db": -5.0
+    },
+    {
+      "id": "mix022",
+      "sir_db": 0.0,
+      "target": "Celi",
+      "target_start_s": 20.0,
+      "target_active_frac": 0.54,
+      "interferer_start_s": {
+        "Bentley": 26.777,
+        "Wesley": 22.318,
+        "William": 12.073
+      },
+      "measured_sir_db": 0.0
+    },
+    {
+      "id": "mix023",
+      "sir_db": 5.0,
+      "target": "Celi",
+      "target_start_s": 20.0,
+      "target_active_frac": 0.54,
+      "interferer_start_s": {
+        "Bentley": 26.777,
+        "Wesley": 22.318,
+        "William": 12.073
+      },
+      "measured_sir_db": 5.0
+    },
+    {
+      "id": "mix024",
+      "sir_db": -5.0,
+      "target": "Celi",
+      "target_start_s": 30.0,
+      "target_active_frac": 0.66,
+      "interferer_start_s": {
+        "Bentley": 9.39,
+        "Wesley": 13.479,
+        "William": 5.207
+      },
+      "measured_sir_db": -5.0
+    },
+    {
+      "id": "mix025",
+      "sir_db": 0.0,
+      "target": "Celi",
+      "target_start_s": 30.0,
+      "target_active_frac": 0.66,
+      "interferer_start_s": {
+        "Bentley": 9.39,
+        "Wesley": 13.479,
+        "William": 5.207
+      },
+      "measured_sir_db": 0.0
+    },
+    {
+      "id": "mix026",
+      "sir_db": 5.0,
+      "target": "Celi",
+      "target_start_s": 30.0,
+      "target_active_frac": 0.66,
+      "interferer_start_s": {
+        "Bentley": 9.39,
+        "Wesley": 13.479,
+        "William": 5.207
+      },
+      "measured_sir_db": 5.0
+    },
+    {
+      "id": "mix027",
+      "sir_db": -5.0,
+      "target": "Celi",
+      "target_start_s": 30.0,
+      "target_active_frac": 0.66,
+      "interferer_start_s": {
+        "Bentley": 50.989,
+        "Wesley": 25.504,
+        "William": 3.264
+      },
+      "measured_sir_db": -5.0
+    },
+    {
+      "id": "mix028",
+      "sir_db": 0.0,
+      "target": "Celi",
+      "target_start_s": 30.0,
+      "target_active_frac": 0.66,
+      "interferer_start_s": {
+        "Bentley": 50.989,
+        "Wesley": 25.504,
+        "William": 3.264
+      },
+      "measured_sir_db": 0.0
+    },
+    {
+      "id": "mix029",
+      "sir_db": 5.0,
+      "target": "Celi",
+      "target_start_s": 30.0,
+      "target_active_frac": 0.66,
+      "interferer_start_s": {
+        "Bentley": 50.989,
+        "Wesley": 25.504,
+        "William": 3.264
+      },
+      "measured_sir_db": 5.0
+    },
+    {
+      "id": "mix030",
+      "sir_db": -5.0,
+      "target": "Celi",
+      "target_start_s": 40.0,
+      "target_active_frac": 0.62,
+      "interferer_start_s": {
+        "Bentley": 39.605,
+        "Wesley": 0.623,
+        "William": 15.953
+      },
+      "measured_sir_db": -5.0
+    },
+    {
+      "id": "mix031",
+      "sir_db": 0.0,
+      "target": "Celi",
+      "target_start_s": 40.0,
+      "target_active_frac": 0.62,
+      "interferer_start_s": {
+        "Bentley": 39.605,
+        "Wesley": 0.623,
+        "William": 15.953
+      },
+      "measured_sir_db": 0.0
+    },
+    {
+      "id": "mix032",
+      "sir_db": 5.0,
+      "target": "Celi",
+      "target_start_s": 40.0,
+      "target_active_frac": 0.62,
+      "interferer_start_s": {
+        "Bentley": 39.605,
+        "Wesley": 0.623,
+        "William": 15.953
+      },
+      "measured_sir_db": 5.0
+    },
+    {
+      "id": "mix033",
+      "sir_db": -5.0,
+      "target": "Celi",
+      "target_start_s": 40.0,
+      "target_active_frac": 0.62,
+      "interferer_start_s": {
+        "Bentley": 21.809,
+        "Wesley": 8.014,
+        "William": 6.962
+      },
+      "measured_sir_db": -5.0
+    },
+    {
+      "id": "mix034",
+      "sir_db": 0.0,
+      "target": "Celi",
+      "target_start_s": 40.0,
+      "target_active_frac": 0.62,
+      "interferer_start_s": {
+        "Bentley": 21.809,
+        "Wesley": 8.014,
+        "William": 6.962
+      },
+      "measured_sir_db": 0.0
+    },
+    {
+      "id": "mix035",
+      "sir_db": 5.0,
+      "target": "Celi",
+      "target_start_s": 40.0,
+      "target_active_frac": 0.62,
+      "interferer_start_s": {
+        "Bentley": 21.809,
+        "Wesley": 8.014,
+        "William": 6.962
+      },
+      "measured_sir_db": 5.0
+    }
+  ]
+}

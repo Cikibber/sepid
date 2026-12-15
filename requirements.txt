@@ -1,11 +1,14 @@
-torch
-asteroid
-librosa
-scipy
-numpy
-mir_eval
-pandas
-soundfile
-matplotlib
-pyyaml
-scikit-learn
+numpy>=2.0
+scipy>=1.11
+soundfile>=0.12
+librosa>=0.10
+mir_eval>=0.8,<0.9  # separation module removed in 0.9
+scikit-learn>=1.5
+matplotlib>=3.8
+EMD-signal>=1.6  # CEEMDAN (imported as PyEMD)
+torch>=2.7.1
+torchaudio>=2.7.1
+speechbrain==1.1.2
+gradio>=5,<6  # local testing app (app.py)
+pytest>=8
+pytest-cov
