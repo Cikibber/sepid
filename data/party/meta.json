@@ -1,0 +1,121 @@
+{
+  "sr": 16000,
+  "seg_s": 5.0,
+  "seed": 2027,
+  "speakers": [
+    "Bentley",
+    "Celi",
+    "Wesley",
+    "William"
+  ],
+  "mixtures": [
+    {
+      "id": "mix000",
+      "start_s": {
+        "Bentley": 37.755,
+        "Celi": 6.732,
+        "Wesley": 18.717,
+        "William": 10.151
+      }
+    },
+    {
+      "id": "mix001",
+      "start_s": {
+        "Bentley": 29.735,
+        "Celi": 41.625,
+        "Wesley": 21.766,
+        "William": 24.345
+      }
+    },
+    {
+      "id": "mix002",
+      "start_s": {
+        "Bentley": 17.784,
+        "Celi": 5.631,
+        "Wesley": 24.515,
+        "William": 3.929
+      }
+    },
+    {
+      "id": "mix003",
+      "start_s": {
+        "Bentley": 5.366,
+        "Celi": 33.279,
+        "Wesley": 0.434,
+        "William": 13.621
+      }
+    },
+    {
+      "id": "mix004",
+      "start_s": {
+        "Bentley": 1.728,
+        "Celi": 38.567,
+        "Wesley": 36.145,
+        "William": 13.152
+      }
+    },
+    {
+      "id": "mix005",
+      "start_s": {
+        "Bentley": 10.971,
+        "Celi": 9.663,
+        "Wesley": 34.746,
+        "William": 32.392
+      }
+    },
+    {
+      "id": "mix006",
+      "start_s": {
+        "Bentley": 34.423,
+        "Celi": 1.867,
+        "Wesley": 4.94,
+        "William": 2.823
+      }
+    },
+    {
+      "id": "mix007",
+      "start_s": {
+        "Bentley": 57.917,
+        "Celi": 14.48,
+        "Wesley": 17.406,
+        "William": 26.624
+      }
+    },
+    {
+      "id": "mix008",
+      "start_s": {
+        "Bentley": 49.763,
+        "Celi": 29.328,
+        "Wesley": 11.509,
+        "William": 7.445
+      }
+    },
+    {
+      "id": "mix009",
+      "start_s": {
+        "Bentley": 47.749,
+        "Celi": 32.963,
+        "Wesley": 5.173,
+        "William": 6.57
+      }
+    },
+    {
+      "id": "mix010",
+      "start_s": {
+        "Bentley": 12.593,
+        "Celi": 32.811,
+        "Wesley": 15.0,
+        "William": 4.979
+      }
+    },
+    {
+      "id": "mix011",
+      "start_s": {
+        "Bentley": 17.488,
+        "Celi": 41.998,
+        "Wesley": 2.369,
+        "William": 7.396
+      }
+    }
+  ]
+}
