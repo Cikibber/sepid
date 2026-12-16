@@ -18,6 +18,7 @@ Tabel lengkap dan data mentah (CSV) ada di [`data/mixtures/`](../data/mixtures/r
 | E8 | Bagaimana pada percakapan sungguhan? | Laki-laki dan perempuan terpisah baik; dua suara perempuan yang mirip masih sulit |
 | E9 | Apakah hasilnya merata untuk semua kombinasi gender? | Semua kombinasi membaik; 4 pembicara paling lemah, terutama empat perempuan |
 | E10 | Apakah fine-tuning juga membantu pada rekaman sendiri dengan 8 orang? | Ya, di semua kombinasi; untuk 4 pembicara hasilnya masih rendah |
+| E11 | Apakah model khusus 4 pembicara lebih baik dari cara bertahap 2+2? | Ya, di semua kombinasi; empat perempuan tetap paling sulit |
 
 ## E1–E2. Satu target, 3 penyela (36 campuran, dibagi per sesi)
 
@@ -218,8 +219,35 @@ Tiga kolom terakhir untuk model fine-tuned. P5 + P6, yang suaranya paling mirip,
 Pasangan tersulit adalah P3 + P5: 5,6 dB sebelum dan 4,8 dB sesudah fine-tuning (9 campuran). Hanya ada 8 orang dan rekaman
 dipakai ulang di banyak campuran, jadi angka ini petunjuk awal. Tabel lengkap: `data/bench/team.md`.
 
+## E11. Model khusus 4 pembicara (ft4)
+Pembanding: cara bertahap 2+2 dengan ft2b, yang dipakai di E9 dan E10. ft4 dipilih dengan data valid (5,51 → 8,32 dB), lalu
+test dan rekaman sendiri dijalankan satu kali. Campurannya sama dengan E9 dan E10. SI-SNRi:
+
+| Data | Kombinasi | Campuran | Bertahap 2+2 | ft4 | Selisih (CI 95%) |
+|---|---|---|---|---|---|
+| IndoMix test | FFFF | 34 | 3,88 | 6,26 | +2,38 [+1,52; +3,18] |
+| IndoMix test | FFFM | 28 | 5,28 | 9,79 | +4,51 [+3,67; +5,37] |
+| IndoMix test | FFMM | 32 | 6,51 | 10,03 | +3,52 [+2,59; +4,49] |
+| IndoMix test | FMMM | 29 | 5,82 | 9,95 | +4,13 [+3,01; +5,25] |
+| IndoMix test | MMMM | 31 | 5,01 | 8,55 | +3,55 [+2,43; +4,71] |
+| Rekaman sendiri | FFFF | 40 | 1,74 | 2,55 | +0,81 (satu susunan orang, tanpa CI) |
+| Rekaman sendiri | FFFM | 40 | 4,44 | 6,29 | +1,85 [+1,34; +2,35] |
+| Rekaman sendiri | FFMM | 40 | 5,32 | 7,51 | +2,19 [+1,32; +3,05] |
+| Rekaman sendiri | FMMM | 40 | 5,03 | 8,45 | +3,42 [+2,72; +4,06] |
+| Rekaman sendiri | MMMM | 40 | 4,37 | 7,19 | +2,81 (satu susunan orang, tanpa CI) |
+
+| Data | Cara | Rata-rata SI-SNRi | Label benar | Diberi tanda | Salah yang tertangkap | Benar jika tidak ditandai |
+|---|---|---|---|---|---|---|
+| IndoMix test | Bertahap 2+2 | 5,27 | 60,9% | 62,5% | 86,3% | 85,7% |
+| IndoMix test | ft4 | 8,84 | 72,9% | 58,1% | 93,4% | 95,7% |
+| Rekaman sendiri | Bertahap 2+2 | 4,18 | 65,4% | 66,9% | 85,9% | 85,3% |
+| Rekaman sendiri | ft4 | 6,40 | 68,9% | 66,6% | 83,1% | 84,3% |
+
+Pada rekaman sendiri pemisahannya membaik, tetapi labelnya hanya naik sedikit dan tanda "kurang yakin" tidak menjadi lebih
+andal. Empat perempuan bersamaan masih sulit (2,55 dB).
+
 ## Batasan yang berlaku untuk semua hasil
-- Rekaman sendiri hanya memuat 4 pembicara (1 perempuan) pada E1–E7, dan 8 pembicara pada E10. Tiap orang direkam terpisah
+- Rekaman sendiri hanya memuat 4 pembicara (1 perempuan) pada E1–E7, dan 8 pembicara pada E10–E11. Tiap orang direkam terpisah
   lalu dicampur secara digital.
 - Campuran memakai ulang potongan rekaman yang sama, jadi CI terlalu optimis.
 - SepFormer bekerja pada 8 kHz, sedangkan acuan rekaman tim 16 kHz: isi di atas 4 kHz dihitung sebagai kesalahan.

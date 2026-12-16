@@ -26,5 +26,5 @@ Rekaman suara tidak ada di repo. Untuk mengulang dengan suara sendiri, taruh WAV
 Notebook: `data/external/kaggle_upload/`. Langkah lengkap: [kaggle_finetune.md](v2/kaggle_finetune.md). IndoMix dibuat ulang
 di Kaggle dari Common Voice.
 
-Taruh bobot di `pretrained_models/finetuned/ft2b_best.ckpt` dan `ft3_best.ckpt`, atau arahkan lewat `SEPID_FINETUNED_CKPT`
-(2 pembicara) dan `SEPID_FINETUNED_CKPT3` (3 pembicara). Tanpa bobot, pakai `finetuned=False` atau `--pretrained`.
+Taruh bobot di `pretrained_models/finetuned/ft2b_best.ckpt`, `ft3_best.ckpt`, dan `ft4_best.ckpt`, atau arahkan lewat `SEPID_FINETUNED_CKPT`
+(2 pembicara), `SEPID_FINETUNED_CKPT3` (3), dan `SEPID_FINETUNED_CKPT4` (4). Tanpa bobot, pakai `finetuned=False` atau `--pretrained`.

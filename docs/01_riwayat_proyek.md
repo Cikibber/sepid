@@ -16,6 +16,7 @@ Tanggal commit bukan tanggal pengerjaan.
 | `checkpoint-4-aplikasi-uji` | Aplikasi Gradio dan uji rekaman asli |
 | `checkpoint-5-dokumentasi` | Dokumentasi lengkap |
 | `checkpoint-6-benchmark` | Benchmark seimbang gender, uji rekaman 8 orang, tanda "kurang yakin", dan persiapan model 4 pembicara |
+| `checkpoint-7-model-4-pembicara` | Model khusus 4 pembicara (ft4) sebagai model bawaan, dan hasil ujinya |
 
 Melihat satu checkpoint: `git checkout checkpoint-1-dsp-v1`. Kembali: `git checkout master`.
 
@@ -36,7 +37,7 @@ Melihat satu checkpoint: `git checkout checkpoint-1-dsp-v1`. Kembali: `git check
 | 13–14 Des | Fine-tune 3 pembicara (ft3) | Uji IndoMix 7,10 → 12,90 dB; party 3 orang +0,90 dB |
 | 14–15 Des | Aplikasi uji Gradio dan dua sesi rekaman asli | Semua label benar; dua suara perempuan yang mirip masih sulit dipisahkan |
 | 15–16 Des | Benchmark seimbang gender dan uji rekaman 8 orang | Fine-tuning membantu di semua kombinasi; 4 pembicara masih lemah (label benar 65%) |
-| 16 Des | Kode dan notebook model khusus 4 pembicara disiapkan | Belum ada hasil |
+| 16 Des | Fine-tune model khusus 4 pembicara (ft4) | Uji IndoMix 5,27 → 8,84 dB; rekaman sendiri 4,18 → 6,40 dB; menjadi model bawaan |
 
 ## Masalah yang ditemukan dan diperbaiki
 
@@ -47,4 +48,5 @@ Melihat satu checkpoint: `git checkout checkpoint-1-dsp-v1`. Kembali: `git check
 | Angka v1 terlalu optimis | Data latih dan uji berasal dari rekaman yang sama | Pembagian per sesi |
 | Suara hasil terdengar statis dan keras | SepFormer dilatih dengan SI-SNR, jadi skala keluarannya sembarang; 5–36% sampel terpotong saat disimpan | Tiap suara diproyeksikan kembali ke level campuran |
 | Aplikasi macet di Brave setelah merekam, dan rekaman memudar | Gradio memanggil `getChannelData()` per sampel; di Brave tiap panggilan mahal dan mengubah data | Hasil panggilan disimpan sekali |
+| Run Kaggle 4 pembicara macet 9 jam tanpa log | Kemungkinan besar proses paralel (fork setelah memuat PyTorch) saling mengunci; tidak direproduksi | Kelas suara dihitung lebih dulu di notebook v2; kode memakai `spawn` |
 | Rekaman tampil 0 detik | Gradio mengunggah file dua kali; di Windows unggahan kedua menimpa file yang sedang dimuat | Unggahan ganda diabaikan |

@@ -1,0 +1,90 @@
+{
+    "n_src": 4,
+    "lr": 5e-05,
+    "crop_s": 4.0,
+    "batch_size": 2,
+    "init_valid_si_snri": 3.9723475494900264,
+    "init_by_gender": {
+        "FFFF": 2.5,
+        "FFFM": 4.27,
+        "FFMM": 4.12,
+        "FMMM": 4.83,
+        "MMMM": 4.18
+    },
+    "best_valid_si_snri": 7.773339279830226,
+    "best_epoch": 4,
+    "history": [
+        {
+            "epoch": 1,
+            "train_loss": -2.630019834608207,
+            "valid_si_snri": 6.865438342554689,
+            "by_gender": {
+                "FFFF": 5.39,
+                "FFFM": 7.01,
+                "FFMM": 7.27,
+                "FMMM": 7.87,
+                "MMMM": 6.85
+            },
+            "minutes": 86.3,
+            "partial_epoch": false
+        },
+        {
+            "epoch": 2,
+            "train_loss": -3.5558139583143715,
+            "valid_si_snri": 7.0121294540788215,
+            "by_gender": {
+                "FFFF": 5.2,
+                "FFFM": 7.2,
+                "FFMM": 7.25,
+                "FMMM": 8.16,
+                "MMMM": 7.3
+            },
+            "minutes": 171.8,
+            "partial_epoch": false
+        },
+        {
+            "epoch": 3,
+            "train_loss": -4.088244348160724,
+            "valid_si_snri": 7.69366582940444,
+            "by_gender": {
+                "FFFF": 6.06,
+                "FFFM": 8.23,
+                "FFMM": 8.66,
+                "FMMM": 8.33,
+                "MMMM": 7.35
+            },
+            "minutes": 257.3,
+            "partial_epoch": false
+        },
+        {
+            "epoch": 4,
+            "train_loss": -4.549970514065561,
+            "valid_si_snri": 7.773339279830226,
+            "by_gender": {
+                "FFFF": 6.3,
+                "FFFM": 8.0,
+                "FFMM": 8.34,
+                "FMMM": 8.79,
+                "MMMM": 7.52
+            },
+            "minutes": 342.8,
+            "partial_epoch": false
+        },
+        {
+            "epoch": 5,
+            "train_loss": -4.874327766374477,
+            "valid_si_snri": 7.747953905562176,
+            "by_gender": {
+                "FFFF": 6.03,
+                "FFFM": 7.99,
+                "FFMM": 8.58,
+                "FMMM": 8.8,
+                "MMMM": 7.47
+            },
+            "minutes": 345.6,
+            "partial_epoch": true
+        }
+    ],
+    "init_ckpt": "/tmp/init_ft3_best.ckpt",
+    "augment": false
+}

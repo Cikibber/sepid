@@ -35,7 +35,7 @@ class FakeEncoder:
 
 @pytest.fixture
 def fakes(monkeypatch):
-    seps = {2: FakeSeparator(2), 3: FakeSeparator(3)}
+    seps = {n: FakeSeparator(n) for n in (2, 3, 4)}
     seps["requests"] = []  # (n_src, finetuned) of every load_separator call
 
     def fake_load(n, finetuned):
@@ -121,7 +121,7 @@ def test_load_separator_env_var_overrides_three_speaker_checkpoint(fake_hub, mon
 
 def test_load_separator_rejects_finetuned_for_speaker_counts_without_a_model(fake_hub):
     with pytest.raises(ValueError):
-        separate_mod.load_separator(4, True)
+        separate_mod.load_separator(5, True)
 
 
 def test_separate_uses_finetuned_two_speaker_model_by_default(fakes):
@@ -153,8 +153,8 @@ def test_separate_three_speakers_uses_three_source_model(fakes):
     assert fakes[3].calls == 1 and fakes[2].calls == 0
 
 
-def test_separate_four_speakers_bisects_with_two_source_model(fakes):
-    out = separate(np.random.default_rng(1).standard_normal(SR), 4)
+def test_separate_four_speakers_bisects_with_two_source_model_when_asked(fakes):
+    out = separate(np.random.default_rng(1).standard_normal(SR), 4, bisect=True)
     assert out.shape == (4, SR)
     assert fakes[2].calls == 3  # mix -> 2 halves -> each half split again
 
@@ -281,16 +281,14 @@ def test_runner_up_needs_a_label_and_a_second_profile():
     assert speakers_mod.runner_up(e, {"Ana": e, "Budi": e}, None) == (None, None)
 
 
-def test_four_speakers_use_the_direct_model_only_when_its_checkpoint_is_set(monkeypatch):
+def test_four_speakers_use_the_direct_model_unless_pretrained_or_bisect(monkeypatch):
     calls = []
     monkeypatch.setattr(separate_mod, "_run", lambda x, n, ft: calls.append((n, ft)) or np.zeros((n, len(x))))
-    monkeypatch.delenv(separate_mod.FINETUNED_CKPT4_ENV, raising=False)
-    separate(np.ones(SR), 4)
-    assert calls == [(2, True)] * 3  # bisection
-    calls.clear()
-    monkeypatch.setenv(separate_mod.FINETUNED_CKPT4_ENV, "ft4.ckpt")
     assert separate(np.ones(SR), 4).shape == (4, SR)
     assert calls == [(4, True)]
+    calls.clear()
+    separate(np.ones(SR), 4, bisect=True)
+    assert calls == [(2, True)] * 3
     calls.clear()
     separate(np.ones(SR), 4, finetuned=False)  # the English baseline has no 4-speaker model
     assert calls == [(2, False)] * 3
@@ -299,5 +297,7 @@ def test_four_speakers_use_the_direct_model_only_when_its_checkpoint_is_set(monk
 def test_load_separator_grows_the_three_speaker_model_for_a_four_speaker_checkpoint(fake_hub, monkeypatch, tmp_path):
     from sepid2 import finetune
     monkeypatch.setattr(finetune, "load_model", lambda n, device: FakeSepformer() if n == 4 else None)
-    monkeypatch.setenv(separate_mod.FINETUNED_CKPT4_ENV, str(_fake_ckpt(tmp_path / "ft4.ckpt", 4.0)))
+    monkeypatch.setattr(separate_mod, "FINETUNED_CKPT4", _fake_ckpt(tmp_path / "ft4.ckpt", 4.0))
     assert torch.all(separate_mod.load_separator(4, True).mods.encoder.weight == 4)
+    monkeypatch.setenv(separate_mod.FINETUNED_CKPT4_ENV, str(_fake_ckpt(tmp_path / "env4.ckpt", 6.0)))
+    assert torch.all(separate_mod.load_separator(4, True).mods.encoder.weight == 6)

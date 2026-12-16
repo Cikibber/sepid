@@ -19,7 +19,8 @@ itu tidak berubah.
 | CEEMDAN-Kurtosis dan Envelope Swap tidak memberi peningkatan pada NMF di data ini | E2, E3 | Didukung untuk konfigurasi yang diuji |
 | Model neural mengungguli DSP klasik | E4 | Arahnya jelas, pembicara sedikit |
 | Fine-tuning bahasa Indonesia menaikkan SI-SNRi sekitar 6 dB | E5 | Didukung di IndoMix |
-| Manfaat fine-tuning pindah ke rekaman HP | E4, E6 | Campuran: ada di 3 dan 4 pembicara, tidak ada di 2 |
+| Manfaat fine-tuning pindah ke rekaman HP | E4, E6, E10 | Ada pada 8 orang (E10); tidak ada untuk 2 pembicara pada 4 orang pertama (E6) |
+| Model khusus 4 pembicara lebih baik dari cara bertahap 2+2 | E11 | Didukung di IndoMix dan rekaman sendiri |
 | Pemilihan suara lewat ECAPA andal | E4, E6, E8 | Awal; suara mirip masih berisiko |
 | Korpus percakapan Indonesia dengan acuan per orang | belum ada | Perlu minimal 12 relawan |
 
@@ -28,7 +29,7 @@ Jangan menulis "pertama" atau "belum pernah ada" sebelum tinjauan pustaka lengka
 ## Kerangka IMRaD
 - **Pendahuluan:** percakapan tumpang tindih dan kurangnya evaluasi bahasa Indonesia.
 - **Metode:** [02](02_metode_v1_dsp.md), [04](04_metode_v2.md), [06](06_data_dan_etika.md).
-- **Hasil:** tabel E1–E8 dari [05](05_hasil_eksperimen.md).
+- **Hasil:** tabel E1–E11 dari [05](05_hasil_eksperimen.md).
 - **Pembahasan:** kenapa teknik v1 gagal ([03](03_alasan_migrasi.md)), selisih antara IndoMix dan rekaman tim, suara sejenis.
 - **Keterbatasan:** bagian akhir [05](05_hasil_eksperimen.md).
 

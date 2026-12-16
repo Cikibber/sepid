@@ -20,6 +20,10 @@ Empat pembicara bersamaan, 12 campuran, SDRi = peningkatan terhadap campuran men
 | **SepFormer bertahap, fine-tuned IndoMix** | neural | **5,06** | **4,46** |
 | Oracle mask (batas atas) | acuan | 13,15 | 12,95 |
 
+Model terbaru khusus 4 pembicara (ft4), dibandingkan dengan SepFormer bertahap fine-tuned pada benchmark lain yang seimbang
+gender: IndoMix 5,27 → **8,84 dB** dan rekaman sendiri dari 8 orang 4,18 → **6,40 dB** SI-SNRi
+([E11](docs/05_hasil_eksperimen.md)). Empat perempuan bersamaan masih sulit (2,55 dB pada rekaman sendiri).
+
 Fine-tuning pada data uji IndoMix (Common Voice Indonesia): 2 pembicara 8,91 → **15,11 dB**, 3 pembicara 7,10 → **12,90 dB**.
 Data uji hanya memuat 4 pembicara dan campurannya saling berkorelasi, jadi angka tabel di atas bersifat indikatif.
 

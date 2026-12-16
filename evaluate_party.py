@@ -131,7 +131,7 @@ def sepformer3(mix: np.ndarray, refs: np.ndarray) -> np.ndarray:
 
 def _bisect(mix: np.ndarray, finetuned: bool) -> np.ndarray:
     speakers = _party_speakers()
-    return order_by_profile(separate(mix, 4, finetuned=finetuned), speaker_profiles(tuple(speakers)), speakers)
+    return order_by_profile(separate(mix, 4, finetuned=finetuned, bisect=True), speaker_profiles(tuple(speakers)), speakers)
 
 
 def sepformer_bisect(mix: np.ndarray, refs: np.ndarray) -> np.ndarray:

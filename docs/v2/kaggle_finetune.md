@@ -141,3 +141,15 @@ Per pembicara SI-SNRi: Bentley 10.92→11.17, Celi 11.77→13.07, Wesley 7.57→
 Catatan: FFF (3 wanita) turun di uji IndoMix ini, tetapi hanya ada 4 wanita berlabel (maks. 4 trio). Pada benchmark seimbang
 (`data/bench/test.md`, 8 wanita) FFF naik 4.90 → 10.22 dB. Party tidak punya kombinasi FFF.
 Eval: `python evaluate_party2.py --n-src 3` → `data/party/results_3spk.{csv,md}`.
+
+## 7. Run ft4: model khusus 4 pembicara (2026-12-16)
+
+- Notebook `data/external/kaggle_upload/sepid-finetune-4spk.ipynb`, dijalankan di akun anggota tim.
+- Percobaan pertama macet 9 jam saat membuat data, tanpa log. Kemungkinan besar penyebabnya `multiprocessing` fork setelah memuat
+  PyTorch (tidak direproduksi). Notebook sekarang memakai kelas suara yang sudah dihitung dan mencetak progres tiap menit.
+- Training: `--n-src 4 --epochs 20 --lr 5e-5 --batch-size 2 --max-hours 6`, mulai dari ft3 yang diperluas ke 4 keluaran.
+- Hasil: 5 epoch (terakhir parsial), epoch terbaik 4, valid 3.97 → 7.77 dB pada data valid run ini.
+- Checkpoint `pretrained_models/finetuned/ft4_best.ckpt` (sha256 e6d692af…09953), ringkasan `summary_ft4.json`.
+- `separate(mix, 4)` sekarang default ft4; override `SEPID_FINETUNED_CKPT4`, cara lama `bisect=True`.
+- Eval: `python -m sepid2.benchmark eval data/external/bench test --name ft4 --n-src 4`; cara lama: tambahkan `--bisect`.
+  Hasil lengkap: E11 di `docs/05_hasil_eksperimen.md`.

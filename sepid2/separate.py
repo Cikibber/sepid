@@ -1,12 +1,13 @@
 """Separate a 16 kHz mixture into 2-4 speakers with SepFormer (8 kHz).
 
-2 speakers -> sepformer-wsj02mix, 3 -> sepformer-wsj03mix, 4 -> recursive bisection with the
-2-speaker model (split the mix in two, then split each half again), or a direct 4-speaker model
-when $SEPID_FINETUNED_CKPT4 names its weights (trained with sepid2.finetune --n-src 4).
+2 speakers -> sepformer-wsj02mix, 3 -> sepformer-wsj03mix, 4 -> the 3-speaker model grown to 4
+outputs (trained with sepid2.finetune --n-src 4). There is no English 4-speaker model, so
+finetuned=False (and bisect=True) split 4 speakers by recursive bisection with the 2-speaker
+model: the mix in two, then each half again.
 
 finetuned=True (default) swaps in the SepFormer weights fine-tuned on IndoMix (Indonesian
-Common Voice): FINETUNED_CKPT (wsj02mix, 2 speakers and every 4-speaker bisection pass) and
-FINETUNED_CKPT3 (wsj03mix, 3 speakers). $SEPID_FINETUNED_CKPT / $SEPID_FINETUNED_CKPT3 override them.
+Common Voice): FINETUNED_CKPT (2 speakers and every bisection pass), FINETUNED_CKPT3 and
+FINETUNED_CKPT4. $SEPID_FINETUNED_CKPT, $SEPID_FINETUNED_CKPT3 and $SEPID_FINETUNED_CKPT4 override them.
 finetuned=False keeps the English pretrained baselines for comparison.
 """
 import hashlib
@@ -27,19 +28,20 @@ SUPPORTED = (2, 3, 4)
 MODEL_PEAK = 0.9  # every pass sees the same input level (bisection halves are quieter than the mix)
 FINETUNED_CKPT = MODEL_DIR / "finetuned" / "ft2b_best.ckpt"  # model.mods.state_dict() of the 2-speaker model
 FINETUNED_CKPT3 = MODEL_DIR / "finetuned" / "ft3_best.ckpt"  # same, for the 3-speaker model (wsj03mix)
+FINETUNED_CKPT4 = MODEL_DIR / "finetuned" / "ft4_best.ckpt"  # same, for the 4-speaker model (ft3 grown to 4 outputs)
 FINETUNED_CKPT_ENV = "SEPID_FINETUNED_CKPT"  # overrides FINETUNED_CKPT, e.g. to compare checkpoints in evaluations
 FINETUNED_CKPT3_ENV = "SEPID_FINETUNED_CKPT3"  # overrides FINETUNED_CKPT3
-FINETUNED_CKPT4_ENV = "SEPID_FINETUNED_CKPT4"  # unset = 4 speakers by bisection
+FINETUNED_CKPT4_ENV = "SEPID_FINETUNED_CKPT4"  # overrides FINETUNED_CKPT4
 log = logging.getLogger(__name__)
 
 
 def finetuned_ckpt_path(n_src: int = 2) -> Path:
     """The fine-tuned checkpoint in use for n_src speakers: its env var if set, else the default (absolute)."""
-    if n_src == 4 and os.environ.get(FINETUNED_CKPT4_ENV):
-        return Path(os.environ[FINETUNED_CKPT4_ENV]).expanduser().resolve()
-    if n_src not in SOURCES:
-        raise ValueError(f"no fine-tuned model for n_src={n_src}, only {sorted(SOURCES)}")
-    env, default = (FINETUNED_CKPT_ENV, FINETUNED_CKPT) if n_src == 2 else (FINETUNED_CKPT3_ENV, FINETUNED_CKPT3)
+    ckpts = {2: (FINETUNED_CKPT_ENV, FINETUNED_CKPT), 3: (FINETUNED_CKPT3_ENV, FINETUNED_CKPT3),
+             4: (FINETUNED_CKPT4_ENV, FINETUNED_CKPT4)}
+    if n_src not in ckpts:
+        raise ValueError(f"no fine-tuned model for n_src={n_src}, only {sorted(ckpts)}")
+    env, default = ckpts[n_src]
     return Path(os.environ.get(env) or default).expanduser().resolve()
 
 
@@ -94,14 +96,14 @@ def _run(mix16: np.ndarray, n_src: int, finetuned: bool) -> np.ndarray:
     return out * level[:, None]
 
 
-def separate(mix16: np.ndarray, n_sources: int, finetuned: bool = True) -> np.ndarray:
+def separate(mix16: np.ndarray, n_sources: int, finetuned: bool = True, bisect: bool = False) -> np.ndarray:
     """Split mix16 (mono, 16 kHz) into n_sources streams, shape (n_sources, len(mix16)). Order is arbitrary.
 
     finetuned picks the IndoMix fine-tuned weights (default) or the English pretrained baselines.
+    bisect splits 4 speakers with the 2-speaker model (the method before ft4); other counts ignore it.
     """
     if n_sources not in SUPPORTED:
         raise ValueError(f"n_sources must be one of {SUPPORTED}, got {n_sources}")
-    if n_sources == 4 and not (finetuned and os.environ.get(FINETUNED_CKPT4_ENV)):
-        # ponytail: fixed 2+2 bisection; a 3+1 split or a 4-speaker model may do better on some mixes
+    if n_sources == 4 and (bisect or not finetuned):
         return np.concatenate([_run(half, 2, finetuned) for half in _run(mix16, 2, finetuned)])
     return _run(mix16, n_sources, finetuned)

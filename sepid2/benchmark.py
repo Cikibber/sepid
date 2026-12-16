@@ -20,7 +20,7 @@ import zlib
 from collections import Counter, defaultdict
 from functools import lru_cache, partial
 from itertools import combinations_with_replacement
-from multiprocessing import Pool
+from multiprocessing import Pool, get_context
 from pathlib import Path
 
 import librosa
@@ -32,7 +32,7 @@ from scipy.signal import resample_poly
 
 from sepid2.indomix import (MAX_PLAN_TRIES, _write_split, load_clip, read_clips, split_clips,
                             split_speakers)
-from sepid2.separate import FINETUNED_CKPT4_ENV, finetuned_ckpt_path, separate
+from sepid2.separate import finetuned_ckpt_path, separate
 from sepid2.speakers import assign, embed, runner_up
 
 SR = 16000
@@ -74,7 +74,7 @@ def classify_pool(pool: dict[str, list[dict]], clips_dir: Path, processes: int) 
     """The pool with every clip's gender replaced by its speaker's voice class; unclear speakers dropped."""
     speakers = sorted(pool)
     jobs = [[str(clips_dir / c["path"]) for c in pool[s][:F0_CLIPS]] for s in speakers]
-    with Pool(processes) as p:
+    with get_context("spawn").Pool(processes) as p:  # fork after importing torch hung on Kaggle (Linux)
         f0s = p.map(_speaker_f0, jobs, chunksize=2)
     classes = {s: voice_class(pool[s][0]["gender"], f0) for s, f0 in zip(speakers, f0s)}
     return {s: [{**c, "gender": classes[s]} for c in pool[s]] for s in speakers if classes[s]}
@@ -196,11 +196,12 @@ def judge_labels(ests: np.ndarray, owner: list[int], names: list[str],
     return ok, margins
 
 
-def _evaluate_row(row: dict, folder: Path, enroll_dir: Path, method: str, finetuned: bool) -> dict:
+def _evaluate_row(row: dict, folder: Path, enroll_dir: Path, method: str, finetuned: bool,
+                  bisect: bool = False) -> dict:
     n_src = len(row["genders"])
     mix = sf.read(folder / row["mix_wav"])[0]
     refs = np.stack([sf.read(folder / row[f"s{k}_wav"])[0] for k in range(1, n_src + 1)])
-    ests = separate(mix, n_src, finetuned=finetuned)
+    ests = separate(mix, n_src, finetuned=finetuned, bisect=bisect)
     gain, owner = score(*(resample_poly(x, SR_SCORE, SR, axis=-1) for x in (ests, refs, mix)))
     names = row["speakers"].split()
     absent = sorted({p.stem for p in enroll_dir.glob("*.wav")} - set(names))
@@ -209,13 +210,13 @@ def _evaluate_row(row: dict, folder: Path, enroll_dir: Path, method: str, finetu
     ok, margins = judge_labels(ests, owner, names, {s: _profile(enroll_dir / f"{s}.wav") for s in names + extra})
     return {"id": row["ID"], "n_src": n_src, "combo": "".join(sorted(row["genders"])),
             "speakers": " ".join(sorted(names)), "method": method,
-            "weights": finetuned_ckpt_path(n_src if n_src != 4 or os.environ.get(FINETUNED_CKPT4_ENV) else 2).name
-            if finetuned else "pretrained",
+            "weights": finetuned_ckpt_path(2 if n_src == 4 and bisect else n_src).name if finetuned else "pretrained",
             "si_snri": round(gain, 3), "labels_ok": " ".join(str(int(x)) for x in ok),
             "margins": " ".join(map(str, margins))}
 
 
-def evaluate_split(root: Path, split: str, n_srcs: list[int], method: str, finetuned: bool, processes: int) -> None:
+def evaluate_split(root: Path, split: str, n_srcs: list[int], method: str, finetuned: bool, processes: int,
+                   bisect: bool = False) -> None:
     """One results file per speaker count, so re-running one count keeps the others."""
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     threads = max(1, ((os.cpu_count() or 4) - 4) // processes)
@@ -225,7 +226,7 @@ def evaluate_split(root: Path, split: str, n_srcs: list[int], method: str, finet
             with (folder / f"{split}.csv").open(encoding="utf-8", newline="") as fh:
                 todo = list(csv.DictReader(fh))
             job = partial(_evaluate_row, folder=folder, enroll_dir=root / split / "enroll", method=method,
-                          finetuned=finetuned)
+                          finetuned=finetuned, bisect=bisect)
             rows = []
             for r in pool.imap(job, todo):
                 rows.append(r)
@@ -330,6 +331,7 @@ def main() -> None:
     e.add_argument("split", choices=("valid", "test", "team"))
     e.add_argument("--name", required=True, help="method name, e.g. ft2b_ft3")
     e.add_argument("--pretrained", action="store_true", help="English models; default: fine-tuned ($SEPID_FINETUNED_CKPT*)")
+    e.add_argument("--bisect", action="store_true", help="4 speakers: split 2+2 with the 2-speaker model")
     e.add_argument("--n-src", type=int, nargs="+", default=[2, 3, 4], choices=(2, 3, 4))
     e.add_argument("--processes", type=int, default=2, help="about 1.5 GB RAM each")
     r = sub.add_parser("report")
@@ -341,7 +343,7 @@ def main() -> None:
     elif a.cmd == "build-train":
         build_train(a.cv_dir, a.out, a.n_src, {"train": a.train, "valid": a.valid}, processes=a.processes)
     elif a.cmd == "eval":
-        evaluate_split(a.root, a.split, a.n_src, a.name, not a.pretrained, a.processes)
+        evaluate_split(a.root, a.split, a.n_src, a.name, not a.pretrained, a.processes, a.bisect)
     else:
         print(report(a.split, a.baseline).read_text(encoding="utf-8"))
 

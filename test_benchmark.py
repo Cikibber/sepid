@@ -159,7 +159,7 @@ def test_evaluate_row_to_report_end_to_end(monkeypatch, tmp_path):
 
     bm._profile.cache_clear()
     monkeypatch.setattr(bm, "embed", fake_embed)
-    monkeypatch.setattr(bm, "separate", lambda mix, n, finetuned: np.stack([tones["b"], tones["a"]]))
+    monkeypatch.setattr(bm, "separate", lambda mix, n, finetuned, bisect: np.stack([tones["b"], tones["a"]]))
     monkeypatch.setattr(bm, "RESULTS_DIR", tmp_path / "results")
     (tmp_path / "results").mkdir()
     got = bm._evaluate_row(row, folder, enroll, "pretrained", finetuned=False)

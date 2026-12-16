@@ -99,9 +99,9 @@ def test_bisect_methods_compare_pretrained_baseline_with_finetuned(monkeypatch, 
     monkeypatch.setattr(evaluate_party, "speaker_profiles", lambda s: {})
     monkeypatch.setattr(evaluate_party, "order_by_profile", lambda streams, profiles, speakers: streams)
     monkeypatch.setattr(evaluate_party, "separate",
-                        lambda mix, n, finetuned: calls.append((n, finetuned)) or np.zeros((n, len(mix))))
+                        lambda mix, n, finetuned, bisect: calls.append((n, finetuned, bisect)) or np.zeros((n, len(mix))))
     out = evaluate_party.METHODS[method](np.ones(8), np.zeros((4, 8)))
-    assert calls == [(4, finetuned)] and out.shape == (4, 8)
+    assert calls == [(4, finetuned, True)] and out.shape == (4, 8)
     assert method in evaluate_party.LABELED_METHODS
 
 
