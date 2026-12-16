@@ -172,3 +172,22 @@ def test_stream_text_warns_when_the_label_is_uncertain():
 def test_stream_text_for_an_unknown_voice():
     text = app.stream_text(1, {"label": None, "cosine": {}, "confident": None, "runner_up": None})
     assert "tidak dikenal" in text and "kurang yakin" not in text
+
+
+def _profile_box(ui):
+    return next(b for b in ui.blocks.values() if str(getattr(b, "label", "")).startswith("Profil"))
+
+
+def test_no_profile_is_ticked_when_the_app_starts(dirs):
+    """Extra profiles can take a stream's label, so the user ticks only who is in the recording."""
+    _wav(dirs[0] / "Budi.wav")
+    box = _profile_box(app.build_ui())
+    assert [c[0] for c in box.choices] == ["Budi"] and not box.value
+
+
+def test_refreshing_profiles_keeps_only_the_ticks_that_still_exist(dirs):
+    _wav(dirs[0] / "Budi.wav")
+    _wav(dirs[2] / "Celi" / "solo.wav")
+    assert app.profile_choices(True, ["Budi", "Celi"]) == (["Budi", "Celi"], ["Budi", "Celi"])
+    assert app.profile_choices(False, ["Budi", "Celi"]) == (["Budi"], ["Budi"])
+    assert app.profile_choices(True, None) == (["Budi", "Celi"], [])

@@ -66,7 +66,35 @@ def test_run_never_writes_clipped_streams(monkeypatch, tmp_path):
     first, _ = sf.read(tmp_path / "stream1_unknown.wav")
     second, _ = sf.read(tmp_path / "stream2_unknown.wav")
     assert np.abs(first).max() < 1.0 and np.corrcoef(first, loud)[0, 1] > 0.9999
-    assert abs(np.abs(second).max() - 0.3) < 0.01  # already fits: level untouched
+    assert np.abs(second).max() < 1.0 and np.corrcoef(second, loud)[0, 1] > 0.9999
+
+
+def _tone(peak):
+    return peak * np.sin(2 * np.pi * 200 * np.arange(SR) / SR)
+
+
+def test_playback_level_raises_a_quiet_stream_to_the_loudest_one():
+    """Real case: one voice came out 5 dB below the other and was hard to follow."""
+    loud, quiet = try_real.playback_level(np.stack([_tone(0.4), _tone(0.2)]))
+    assert np.allclose(loud, _tone(0.4)) and np.allclose(quiet, _tone(0.4))
+
+
+def test_playback_level_limits_the_boost_and_never_clips():
+    peaky = _tone(0.1)
+    peaky[100] = 0.8
+    loud, faint, spiky, silent = try_real.playback_level(np.stack([_tone(0.5), _tone(0.001), peaky, np.zeros(SR)]))
+    assert np.abs(faint).max() == pytest.approx(0.001 * try_real.MAX_BOOST, rel=1e-3)  # residue stays faint
+    assert np.abs(spiky).max() == pytest.approx(try_real.WAV_PEAK)
+    assert not silent.any() and np.allclose(loud, _tone(0.5))
+
+
+def test_run_labels_the_original_streams_and_writes_the_levelled_ones(monkeypatch, tmp_path):
+    seen = []
+    monkeypatch.setattr(try_real, "separate", lambda mix, n, finetuned=True: np.stack([_tone(0.4), _tone(0.2)]))
+    monkeypatch.setattr(try_real, "embed", lambda x: seen.append(np.abs(x).max()) or np.array([1.0, 0]))
+    try_real.run(np.full(SR, 0.1), n_src=2, profiles={}, out_dir=tmp_path)
+    second, _ = sf.read(tmp_path / "stream2_unknown.wav")
+    assert seen == pytest.approx([0.4, 0.2], rel=1e-3) and np.abs(second).max() == pytest.approx(0.4, abs=1e-3)
 
 
 def test_run_flags_a_label_that_fits_another_profile_as_well(monkeypatch, tmp_path):

@@ -20,6 +20,7 @@ from sepid2.separate import SR_IN, SUPPORTED, separate
 from sepid2.speakers import DEFAULT_THRESHOLD, MIN_MARGIN, assign, embed, runner_up
 
 WAV_PEAK = 0.99  # PCM clips above 1.0
+MAX_BOOST = 4.0  # +12 dB at most, so a nearly silent stream does not become loud noise
 log = logging.getLogger("sepid2.try_real")
 
 
@@ -42,6 +43,19 @@ def parse_enroll(items: list[str]) -> dict[str, str]:
             raise SystemExit(f"--enroll expects NAME=PATH, got {item!r}")
         out[name] = path
     return out
+
+
+def playback_level(streams: np.ndarray) -> np.ndarray:
+    """Copy of streams with quiet voices raised to the loudest one's RMS (at most MAX_BOOST, peaks under WAV_PEAK).
+
+    For listening only: one gain per stream, so leakage inside a stream is raised with the voice.
+    """
+    peak = np.abs(streams).max(axis=1)
+    headroom = np.divide(WAV_PEAK, peak, out=np.ones_like(peak), where=peak > 0)
+    rms = np.sqrt((streams ** 2).mean(axis=1))
+    target = (rms * np.minimum(1.0, headroom)).max()
+    boost = np.minimum(MAX_BOOST, np.divide(target, rms, out=np.ones_like(rms), where=rms > 0))
+    return streams * np.minimum(boost, headroom)[:, None]
 
 
 def run(mix: np.ndarray, n_src: int, profiles: dict[str, np.ndarray], out_dir: Path, finetuned: bool = True,
@@ -70,10 +84,9 @@ def run(mix: np.ndarray, n_src: int, profiles: dict[str, np.ndarray], out_dir: P
     report = {"n_src": n_src, "finetuned": finetuned, "threshold": threshold,
               "min_margin": MIN_MARGIN, "duration_s": len(mix) / SR_IN,
               "separate_s": round(sep_s, 2), "streams": []}
-    for k, (x, lab, e) in enumerate(zip(streams, labels, embs), start=1):
+    for k, (x, lab, e) in enumerate(zip(playback_level(streams), labels, embs), start=1):
         fname = f"stream{k}_{lab or 'unknown'}.wav"
-        peak = float(np.abs(x).max())
-        sf.write(out_dir / fname, (x * min(1.0, WAV_PEAK / peak) if peak else x).astype(np.float32), SR_IN)
+        sf.write(out_dir / fname, x.astype(np.float32), SR_IN)
         cos = {} if e is None else {n: round(float(e @ profiles[n]), 3) for n in names}
         rival, margin = (None, None) if e is None else runner_up(e, profiles, lab)
         confident = None if lab is None or margin is None else bool(margin >= MIN_MARGIN)  # None = no rival to compare

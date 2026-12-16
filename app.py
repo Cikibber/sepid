@@ -95,6 +95,12 @@ def list_profiles(include_team: bool) -> dict[str, Path]:
     return found
 
 
+def profile_choices(include_team: bool, ticked: list[str] | None) -> tuple[list[str], list[str]]:
+    """(all profile names, the ticked ones that still exist)."""
+    names = list(list_profiles(include_team))
+    return names, [n for n in names if n in (ticked or [])]
+
+
 def process(mix_path: str, n_src: int, finetuned: bool, names: list[str], include_team: bool) -> tuple[dict, Path]:
     """Save the mixture as a new session, separate + label against the chosen profiles. -> (report, session dir)."""
     seconds = audio_seconds(mix_path)
@@ -153,18 +159,18 @@ def build_ui():
     # ponytail: patches a Gradio 5.50 internal; drop it once Gradio stops overwriting duplicate uploads.
     gradio.routes.move_uploaded_files_to_cache = move_new_uploads
 
-    def names_update(include_team):
-        names = list(list_profiles(include_team))
-        return gr.update(choices=names, value=names)
+    def names_update(include_team, ticked):
+        names, kept = profile_choices(include_team, ticked)
+        return gr.update(choices=names, value=kept)
 
-    def do_enroll(name, audio, overwrite, include_team):
+    def do_enroll(name, audio, overwrite, include_team, ticked):
         if not audio:
             raise gr.Error("rekam atau unggah suara dulu")
         try:
             out = save_enrollment(name, audio, overwrite=overwrite)
         except ValueError as e:
             raise gr.Error(str(e)) from e
-        return f"Tersimpan: {out}", names_update(include_team)
+        return f"Tersimpan: {out}", names_update(include_team, ticked)
 
     def do_process(audio, n_src, model, names, include_team):
         if not audio:
@@ -219,8 +225,8 @@ def build_ui():
                 n_src = gr.Radio([2, 3, 4], value=2, label="Jumlah orang yang bicara")
                 model = gr.Radio(["Fine-tuned (IndoMix)", "Pretrained (Inggris)"], value="Fine-tuned (IndoMix)",
                                  label="Model")
-            start_names = list(list_profiles(True))
-            names = gr.CheckboxGroup(choices=start_names, value=start_names, label="Profil yang mungkin ada di rekaman")
+            names = gr.CheckboxGroup(choices=list(list_profiles(True)), value=[],
+                                     label="Profil: centang hanya orang yang bicara di rekaman (kosong = tanpa nama)")
             run_btn = gr.Button("Pisahkan", variant="primary")
             info = gr.Markdown()
             session = gr.State("")
@@ -235,8 +241,8 @@ def build_ui():
             note = gr.Textbox(label="Catatan (opsional)")
             fb_btn = gr.Button("Simpan feedback")
             fb_msg = gr.Markdown()
-        include_team.change(names_update, include_team, names)
-        enroll_btn.click(do_enroll, [name, enroll_audio, overwrite, include_team], [enroll_msg, names])
+        include_team.change(names_update, [include_team, names], names)
+        enroll_btn.click(do_enroll, [name, enroll_audio, overwrite, include_team, names], [enroll_msg, names])
         run_btn.click(do_process, [mix_audio, n_src, model, names, include_team],
                       [session, info, *players, *labels, *truths])
         fb_btn.click(do_feedback, [session, note, *truths], fb_msg)

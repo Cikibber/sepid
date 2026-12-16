@@ -40,6 +40,10 @@ Untuk rekaman sendiri, ganti `data/external/bench test` dengan `data/real/team_b
 1. Taruh tiga file bobot di `pretrained_models/finetuned/` ([daftar dan hash](09_rekap_model.md#file-bobot)).
 2. Jalankan `python app.py`, lalu buka http://127.0.0.1:7860.
 3. Daftarkan suara tiap orang, rekam atau unggah campuran (maksimal 40 detik), pilih jumlah orang, lalu proses.
+4. Centang hanya profil orang yang bicara di rekaman. Tanpa centang, suara tetap dipisahkan tetapi tidak diberi nama.
+
+Volume hasil disamakan agar suara yang pelan mudah didengar (penguatan maksimal 12 dB). Ini hanya untuk didengarkan:
+pelabelan memakai keluaran asli, dan angka evaluasi tidak berubah.
 
 Pada laptop uji (CPU), rekaman 20–30 detik diproses dalam sekitar 18–28 detik. Campuran 4 orang memakai RAM sekitar 5 GB.
 
