@@ -4,6 +4,8 @@ Semua nilai dalam dB kecuali disebut lain; lebih tinggi lebih baik. CI = selang 
 Tabel lengkap dan data mentah (CSV) ada di [`data/mixtures/`](../data/mixtures/results.md) dan
 [`data/party/`](../data/party/results.md).
 
+Rekap per model dan model yang dipakai sekarang: [09 Rekap model](09_rekap_model.md).
+
 ## Ringkasan
 
 | # | Pertanyaan | Jawaban |
@@ -113,6 +115,7 @@ SI-SNRi validasi per epoch:
 | ft2b (lanjutan ft2) | 12,26 | 12,79 | 12,93 | 13,28 | 13,33 | 13,44 | 13,47 |
 | ft2aug (validasi teraugmentasi) | 7,77 | 9,12 | 9,18 | 9,30 | 9,37 | | |
 | ft3 | 4,45 | 10,25 | 10,77 | 10,90 | 11,02 | 11,09 | 11,19 |
+| ft4 | 3,97 | 6,87 | 7,01 | 7,69 | 7,77 | 7,75 | |
 
 Riwayat lengkap: `pretrained_models/finetuned/summary_*.json`.
 
@@ -160,7 +163,8 @@ campuran, jadi harus diulang sebelum masuk paper.
 
 ## E9. Benchmark seimbang gender dan tanda "kurang yakin"
 Data uji IndoMix dibuat ulang dengan jumlah campuran yang hampir sama per kombinasi gender (`sepid2/benchmark.py`; 8 perempuan,
-28 laki-laki). Gender memakai label, atau nada suara jika label tidak ada. SI-SNRi pada test:
+28 laki-laki). Gender memakai label, atau nada suara jika label tidak ada. Pada E9 dan E10, "fine-tuned" untuk 4 pembicara
+berarti ft2b bertahap 2+2; hasil ft4 ada di E11. SI-SNRi pada test:
 
 | Pembicara | Kombinasi | Campuran | Pretrained | Fine-tuned | Selisih (CI 95%) |
 |---|---|---|---|---|---|

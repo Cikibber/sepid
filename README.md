@@ -7,7 +7,17 @@ pipeline itu tidak lebih baik dari NMF biasa, jadi SepID v2 memakai model neural
 **ECAPA-TDNN** mencocokkan tiap suara dengan profil orang yang sudah terdaftar (*Separate-then-Select*).
 Pipeline v1 tetap ada di repo ini sebagai pembanding.
 
-## Hasil utama
+## Model yang dipakai sekarang
+
+| Jumlah orang | Model | SI-SNRi IndoMix test | SI-SNRi rekaman sendiri, 8 orang | Label benar, rekaman sendiri |
+|---|---|---|---|---|
+| 2 | ft2b | 15,56 dB | 13,84 dB | 95,6% |
+| 3 | ft3 | 12,60 dB | 11,17 dB | 89,8% |
+| 4 | ft4 | 8,84 dB | 6,40 dB | 68,9% |
+
+Penjelasan tiap model dan riwayat fine-tuning: [09 Rekap model](docs/09_rekap_model.md).
+
+## Hasil utama: DSP dibanding neural
 
 Empat pembicara bersamaan, 12 campuran, SDRi = peningkatan terhadap campuran mentah (lebih tinggi lebih baik):
 
@@ -39,6 +49,7 @@ Data uji hanya memuat 4 pembicara dan campurannya saling berkorelasi, jadi angka
 | [06 Data dan etika](docs/06_data_dan_etika.md) | Dataset, pembagian data, privasi |
 | [07 Reproduksi](docs/07_reproduksi.md) | Perintah untuk mengulang tiap eksperimen |
 | [08 Bahan paper](docs/08_bahan_paper.md) | Klaim, pertanyaan penelitian, keterbatasan, pustaka |
+| [09 Rekap model](docs/09_rekap_model.md) | Semua model, hasil fine-tuning, dan model yang dipakai sekarang |
 | [docs/v2/](docs/v2/PLAN.md) | Rencana kerja, protokol rekaman, formulir persetujuan, catatan Kaggle |
 
 ## Mulai cepat
@@ -51,8 +62,8 @@ python -m pytest -q
 python app.py          # http://127.0.0.1:7860
 ```
 
-Bobot hasil fine-tune tidak ada di repo (113 MB per file, di atas batas GitHub). Tanpa bobot itu, pilih model
-**Pretrained (Inggris)** di aplikasi. Rekaman suara juga tidak dipublikasikan; lihat [06 Data dan etika](docs/06_data_dan_etika.md).
+Bobot hasil fine-tune tidak ada di repo (113 MB per file, di atas batas GitHub). Minta filenya ke tim
+([daftar file](docs/09_rekap_model.md#file-bobot)), atau pilih model **Pretrained (Inggris)** di aplikasi. Rekaman suara juga tidak dipublikasikan; lihat [06 Data dan etika](docs/06_data_dan_etika.md).
 
 ## Struktur
 

@@ -22,7 +22,28 @@ Rekaman suara tidak ada di repo. Untuk mengulang dengan suara sendiri, taruh WAV
 | Evaluasi 3 pembicara (E6) | `python evaluate_party2.py --n-src 3` | `data/party/results_3spk.*` |
 | Satu rekaman asli | `python -m sepid2.try_real mix.wav -n 2 --enroll Ana=ana.wav --enroll Budi=budi.wav` | `data/real_test/run/` |
 
-## Fine-tuning (E5, E7)
+## Benchmark seimbang gender (E9–E11)
+`data/external/cv22_id` adalah Common Voice Indonesia hasil `python -m sepid2.cv_mirror`.
+
+| Langkah | Perintah |
+|---|---|
+| Buat campuran valid dan test | `python -m sepid2.benchmark build data/external/cv22_id data/external/bench` |
+| Campuran rekaman sendiri | `python -m sepid2.team_mix data/real/people.json data/real/team_bench` |
+| Pretrained | `python -m sepid2.benchmark eval data/external/bench test --name pretrained --pretrained` |
+| ft2b dan ft3, 4 orang bertahap 2+2 | `python -m sepid2.benchmark eval data/external/bench test --name ft2b_ft3 --bisect` |
+| ft4 | `python -m sepid2.benchmark eval data/external/bench test --name ft4 --n-src 4` |
+| Tabel ringkasan | `python -m sepid2.benchmark report test` |
+
+Untuk rekaman sendiri, ganti `data/external/bench test` dengan `data/real/team_bench team`. Hasil ditulis ke `data/bench/`.
+
+## Aplikasi uji
+1. Taruh tiga file bobot di `pretrained_models/finetuned/` ([daftar dan hash](09_rekap_model.md#file-bobot)).
+2. Jalankan `python app.py`, lalu buka http://127.0.0.1:7860.
+3. Daftarkan suara tiap orang, rekam atau unggah campuran (maksimal 40 detik), pilih jumlah orang, lalu proses.
+
+Pada laptop uji (CPU), rekaman 20–30 detik diproses dalam sekitar 18–28 detik. Campuran 4 orang memakai RAM sekitar 5 GB.
+
+## Fine-tuning (E5, E7, E11)
 Notebook: `data/external/kaggle_upload/`. Langkah lengkap: [kaggle_finetune.md](v2/kaggle_finetune.md). IndoMix dibuat ulang
 di Kaggle dari Common Voice.
 
